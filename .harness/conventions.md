@@ -40,6 +40,7 @@ How code is written here, and the decisions already made. When in doubt, copy th
 - DTOs override `Equals` because the tests compare them; a new field goes in there too (and `GetHashCode` in new classes).
 - Load what the caller needs with `Include`. Filter in the database (before `AsEnumerable`) when the condition translates to SQL.
 - Names from the user are compared ignoring case.
+- Log through `ILogger<T>` with a message template (`"Pokemon {PokemonName} ..."`), never an interpolated string: values from the user are escaped only as template values. Never log connection strings or SQL values.
 - Not found is `NotFound()`, bad input `BadRequest()`. No exception texts in responses.
 - Adding a field is fine. Renaming, removing or retyping one breaks PokeWeakness: only when the contract says so.
 
@@ -49,6 +50,7 @@ How code is written here, and the decisions already made. When in doubt, copy th
 - Names say the behavior, optionally after the method: `MapsCorrectlyOverWorldEffect`, `FindPokemonByName_ThrowsIf...`.
 - Mock the context with `PokemonDbSetHelper.SetUpDbSetMock(list)`; English names with `SingleEnglishNameHelper.Generate`.
 - A mocked `DbSet` runs in memory, so it doesn't prove that a query translates to SQL. Say so in the report when a query is new.
+- The whole API: `WebApplicationFactory` with mocked repositories (`RequestLogging.Tests.cs`), or as a separate process when the console, the exit code or an unreachable database matters (`ApiProcess`).
 - Tests never call PokeAPI or a real database.
 
 ---
@@ -71,6 +73,6 @@ Choices future work must follow. Don't reopen them silently: propose a change in
 
 **D6. Postgres is the only database.** No SQL Server or Azure support, and no switch for a database type. *Why:* the owner stopped using both (2026-12-29). *Applies to:* API, crawler, migrations.
 
-**D7. The custom logger stays behind `ILogger`.** *Why:* it can be replaced by a real one without touching its users.
+**D7. The crawler logs through its own `ILogger`; behind it is Serilog** (`SerilogLogger`, contract 001). The API uses the standard `ILogger<T>`, also backed by Serilog. *Why:* the implementation could be replaced without touching its users. *Applies to:* nothing else references Serilog than `PokemonBasics.Logger`, the API's `Program` and its `LineBreakEnricher`.
 
 **D8. REST now, GraphQL maybe later.** Keep logic in services, so another front can reuse it.

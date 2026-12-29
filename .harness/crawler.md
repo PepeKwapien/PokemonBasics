@@ -43,6 +43,6 @@ The hard part: PokeAPI doesn't say which variety evolves into which. `EvolutionM
 
 ## Configuration (`Config/appsettings.json`)
 
-`ConnectionStrings:DefaultDatabase`, `ExternalApiSettings` (base URL and paths), `LoggerSettings` (level, folder, file name) and `ImageSettings`. There is no environment variable override: the owner edits the file locally, and that edit is never committed. The log path is relative to the current folder and expects to be run from `bin/Debug/net8.0`; the `Logs` folder must already exist.
+`ConnectionStrings:DefaultDatabase`, `ExternalApiSettings` (base URL and paths), `LoggerSettings` ([map.md](map.md#logging)) and `ImageSettings`. There is no environment variable override: the owner edits the file locally, and that edit is never committed. The log path is relative to the build output, so the files are in `Logs` in the repository root.
 
 `ImageManager` (download sprites, upload them to Imgur, store the new link) is registered, but its call in `Program.cs` is commented out.

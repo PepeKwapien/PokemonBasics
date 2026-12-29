@@ -6,7 +6,7 @@ What exists and how it behaves, and the index of contracts. Update it in every c
 
 | # | Contract | Status |
 | --- | --- | --- |
-| | *none yet: start one with `/new-contract <idea>`* | |
+| 001 | [Reliable logging in the API and the crawler](contracts/001-logging/contract.md) | done |
 
 ## Done
 
@@ -28,6 +28,14 @@ The crawler fills all tables listed in [map.md](map.md#database-tables) from Pok
 ### Random Pokemon (`GET /pokemon/random?size=n`)
 - `size` different Pokemon, 1 by default; `size < 1` returns 400. No upper limit.
 - Returns the entity itself, without its relations (types, abilities, entries are null or empty).
+
+### Logging
+- API and crawler write to the console (Information) and to a daily file (Debug), each with its own switch and level in `LoggerSettings` ([map.md](map.md#logging)). The last 14 files are kept.
+- API: one line per request (method, path without the query, status, duration; 5xx is an Error), unhandled exceptions, unknown Pokemon in `general`, rejected `size` in `random`, number of matches in `search` (Debug). .NET, EF Core and Npgsql only from Warning up, except the start and stop messages.
+- The file is written in the background. When 10,000 messages wait, the API drops new ones and the crawler waits.
+- A broken log folder never fails a request, the start or a crawl: the problem goes to the console's error output, a repeated one once.
+- Line breaks and control characters in logged values are escaped in the API, so a name can't fake an entry.
+- Tests: `PokemonBasics.Tests/Logger`, `PokemonBasics.Tests/API/Logging`.
 
 ## In the database, but not served by the API
 

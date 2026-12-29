@@ -13,21 +13,25 @@ namespace PokemonBasics.API.Controllers
         private readonly IPokemonService _pokemonService;
         private readonly IPokemonTypeService _pokemonTypeService;
         private readonly IAbilityService _abilityService;
+        private readonly ILogger<PokemonController> _logger;
 
-        public PokemonController(IPokemonService pokemonService, IPokemonTypeService pokemonTypeService, IAbilityService abilityService)
+        public PokemonController(IPokemonService pokemonService, IPokemonTypeService pokemonTypeService, IAbilityService abilityService, ILogger<PokemonController> logger)
         {
             _pokemonService = pokemonService;
             _pokemonTypeService = pokemonTypeService;
             _abilityService = abilityService;
+            _logger = logger;
         }
 
         [Route("search/{pokemonName}")]
         [HttpGet]
         public ActionResult<PokemonSearchItemDto[]> GetSimilarNames(string pokemonName)
         {
-            return Ok(_pokemonService
-                .GetPokemonsSearchItemsWithSimilarNames(pokemonName)
-                .ToArray());
+            PokemonSearchItemDto[] matches = _pokemonService.GetPokemonsSearchItemsWithSimilarNames(pokemonName);
+
+            _logger.LogDebug("Search for {PokemonName} found {MatchCount} matches", pokemonName, matches.Length);
+
+            return Ok(matches);
         }
 
         [Route("general/{pokemonName}")]
@@ -38,6 +42,7 @@ namespace PokemonBasics.API.Controllers
 
             if(pokemon == null)
             {
+                _logger.LogInformation("Pokemon {PokemonName} doesn't exist", pokemonName);
                 return NotFound();
             }
 
@@ -58,6 +63,7 @@ namespace PokemonBasics.API.Controllers
         {
             if(size < 1)
             {
+                _logger.LogWarning("Rejected {Size} as the number of random Pokemon", size);
                 return BadRequest();
             }
 

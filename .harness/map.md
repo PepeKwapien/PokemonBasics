@@ -18,8 +18,8 @@ Projects, their folders and assemblies are named `PokemonBasics.<Name>`. The har
 | `PokemonBasics.Models` | Entities of the database, one class per table, grouped by area | none |
 | `PokemonBasics.DataAccess` | The db context (`IPokemonDatabaseContext`, `PokemonDatabaseContext`) and the migrations | Models |
 | `PokemonBasics.ExternalApiCrawler` | Console app: crawls PokeAPI and maps its resources into the database. Details: [crawler.md](crawler.md) | DataAccess, Logger, Models |
-| `PokemonBasics.Logger` | Small custom file logger behind `ILogger`; can be replaced by a real one. Used by the crawler only | none |
-| `PokemonBasics.API` | REST API serving the data | DataAccess, Models |
+| `PokemonBasics.Logger` | Logging for both applications: the Serilog setup and its options (`SerilogConfiguration`, `LoggerOptions`), and the crawler's `ILogger` with its Serilog implementation | none |
+| `PokemonBasics.API` | REST API serving the data | DataAccess, Logger, Models |
 | `PokemonBasics.Tests` | MSTest + Moq tests for the crawler and the API | all |
 
 ## API
@@ -40,6 +40,15 @@ What each one does exactly: [features.md](features.md). Swagger UI is at `/swagg
 | --- | --- |
 | `DB_CONNECTION_STRING` (environment) | Postgres connection string. Wins over `ConnectionStrings:Default`, which holds only placeholders |
 | `Cors:PokeWeakness:Name` / `Url` | The one allowed CORS origin (`http://localhost:4200`) |
+| `LoggerSettings` | See [Logging](#logging). `appsettings.Docker.json` turns the file off |
+
+### Logging
+
+Both applications read `LoggerSettings`: `Console` (`Enabled`, `Level`) and `File` (`Enabled`, `Level`, `Path`, `Name`, `RetainedFiles`). Levels: `Debug`, `Information`, `Warning`, `Error`; another value stops the start. A relative `Path` starts at the API's content root (the folder it is run from), or at the crawler's build output (so `Logs` in the repository root). Files are named `<Name>-<yyyyMMdd>.log`.
+
+In the API an environment variable overrides a setting: `LoggerSettings__File__Level=Warning`.
+
+**Log files in Docker:** off by default, `docker logs pokemon-api` shows the console. To turn them on, uncomment the three places in `docker-compose.yml`: the variable `LoggerSettings__File__Enabled=true`, the service's volume and the volume at the bottom. The files are in `/app/Logs`, kept in the `pokemon-api-logs` volume when the container is recreated; `docker compose cp pokemon-api:/app/Logs ./Logs` copies them out.
 
 ## Database tables
 

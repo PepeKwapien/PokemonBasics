@@ -9,6 +9,10 @@ services:
     environment:
       - DB_CONNECTION_STRING=<EDIT_CONNECTION_STRING>
       - ASPNETCORE_ENVIRONMENT=Docker
+      # Log files: uncomment this line, the volume of this service and the volume at the bottom
+      # - LoggerSettings__File__Enabled=true
+    # volumes:
+    #   - pokemon-api-logs:/app/Logs
     restart: unless-stopped
     networks:
        - pokemon-basic-network
@@ -31,6 +35,7 @@ services:
 
 volumes:
   pokemon-db-data:
+  # pokemon-api-logs:
   
 networks:
   pokemon-basic-network:

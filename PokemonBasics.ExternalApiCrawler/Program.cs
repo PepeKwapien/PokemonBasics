@@ -2,7 +2,6 @@
 using PokemonBasics.ExternalApiCrawler.Options;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
 using PokemonBasics.ExternalApiCrawler.Mappers;
 using PokemonBasics.DataAccess;
 using Microsoft.EntityFrameworkCore;
@@ -24,12 +23,24 @@ namespace PokemonBasics.ExternalApiCrawler
             ExternalApiOptions externalOptions = new();
             config.GetRequiredSection("ExternalApiSettings").Bind(externalOptions);
 
+            // Logger. The crawler waits when the queue is full, because a skipped item must always be logged
+            LoggerOptions loggerOptions = config.GetRequiredSection(LoggerOptions.SectionName).Get<LoggerOptions>() ?? new LoggerOptions();
+            var logger = new SerilogLogger(SerilogConfiguration.Create(loggerOptions, AppContext.BaseDirectory, waitWhenQueueIsFull: true).CreateLogger());
+
+            // Write the messages that are still waiting, however the crawler ends. With "using" the logger would be closed before a crash is logged
+            AppDomain.CurrentDomain.ProcessExit += (_, _) => logger.Dispose();
+            Console.CancelKeyPress += (_, _) => logger.Dispose();
+            AppDomain.CurrentDomain.UnhandledException += (_, eventArgs) =>
+            {
+                logger.Error($"The crawler stopped because of an error: {eventArgs.ExceptionObject}");
+                logger.Dispose();
+            };
+
             var serviceCollection = new ServiceCollection();
 
             // Options
             serviceCollection
                 .Configure<ExternalApiOptions>(config.GetRequiredSection("ExternalApiSettings"))
-                .Configure<LoggerOptions>(config.GetRequiredSection("LoggerSettings"))
                 .Configure<ImageOptions>(config.GetRequiredSection("ImageSettings"));
 
             // DbContext
@@ -43,13 +54,7 @@ namespace PokemonBasics.ExternalApiCrawler
             });
 
             // Logger
-            serviceCollection
-                .AddScoped<ILogger>(serviceProvider =>
-            {
-                var options = serviceProvider.GetService<IOptions<LoggerOptions>>();
-                var optionsValue = options.Value;
-                return new FileLogger(optionsValue.FilePath, optionsValue.FileName, optionsValue.LoggerLevel);
-            });
+            serviceCollection.AddSingleton<ILogger>(logger);
 
             // Requesters
             serviceCollection

@@ -16,7 +16,7 @@ Each project had a different purpose and they were split based on their responsi
 
 - <b>PokemonBasics.Models</b>: Classes representing tables in my database marked with interface IModel
 - <b>PokemonBasics.DataAccess</b>: Contains DbContext for EntityFramework Core. Maintains history of migrations. Used to keep database schema in sync with my code
-- <b>PokemonBasics.Logger</b>: My own logging class (wanted to try it)
+- <b>PokemonBasics.Logger</b>: Logging to the console and to daily files for <b>ExternalApiCrawler</b> and <b>API</b>, built on [Serilog](https://serilog.net/)
 - <b>PokemonBasics.Tests</b>: Tests for <b>ExternalApiCrawler</b> and <b>API</b> projects
 - <b>PokemonBasics.ExternalApiCrawler</b>: will be covered in a [seperate section](#external-api-crawler)
 - <b>PokemonBasics.API</b>: API serving fetched and stored data in a desired manner for my other projects e.g. [PokeWaekness](https://github.com/PepeKwapien/PokeWeakness)
@@ -49,3 +49,9 @@ It's a simple API that I develop when I need it for side projects or learning.
 To run it simply provide connection string to the database you have filled previously (using Data Access and External API Crawler), and run the app using either dotner, or docker.
 
 When using docker provide the DB_CONNECTION_STRING env (a Postgres connection string)
+
+## Logging
+
+The API and the crawler log to the console and to a daily file in the `Logs` folder. The `LoggerSettings` section of their `appsettings.json` turns each of them on or off and sets its minimum level (`Debug`, `Information`, `Warning`, `Error`), the folder and the number of files to keep
+
+In Docker only the console is on. The commented out lines in `docker-compose.yml` show how to turn the log files on

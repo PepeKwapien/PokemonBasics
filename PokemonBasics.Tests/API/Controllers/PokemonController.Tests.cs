@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PokemonBasics.Models.Pokedexes;
 using PokemonBasics.Models.Pokemons;
@@ -8,6 +9,7 @@ using PokemonBasics.API.Controllers;
 using PokemonBasics.API.DTOs;
 using PokemonBasics.API.Models;
 using PokemonBasics.API.Services;
+using PokemonBasics.Tests.TestHelpers;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -19,6 +21,7 @@ namespace PokemonBasics.Tests.API.Controllers
         private Mock<IPokemonService> _pokemonService;
         private Mock<IPokemonTypeService> _pokemonTypeService;
         private Mock<IAbilityService> _abilityService;
+        private readonly ListLogger<PokemonController> _logger = new();
         private PokemonController _controller;
 
         private PokemonDefensiveCharacteristics _defensiveStats;
@@ -174,7 +177,7 @@ namespace PokemonBasics.Tests.API.Controllers
             _pokemonTypeService = new Mock<IPokemonTypeService>();
             _abilityService = new Mock<IAbilityService>();
 
-            _controller = new PokemonController(_pokemonService.Object, _pokemonTypeService.Object, _abilityService.Object);
+            _controller = new PokemonController(_pokemonService.Object, _pokemonTypeService.Object, _abilityService.Object, _logger);
         }
 
         [TestMethod]
@@ -189,6 +192,61 @@ namespace PokemonBasics.Tests.API.Controllers
             // Assert
             Assert.IsNotNull(result);
             Assert.IsTrue(result.Result.GetType() == typeof(NotFoundResult));
+        }
+
+        [TestMethod]
+        public void GetGeneralInformation_LogsTheNameOfAnUnknownPokemon()
+        {
+            // Act
+            _controller.GetGeneralInformation("missingno");
+
+            // Assert
+            CollectionAssert.AreEqual(new[] { (LogLevel.Information, "Pokemon missingno doesn't exist") }, _logger.Entries);
+        }
+
+        [DataTestMethod]
+        [DataRow(0)]
+        [DataRow(2)]
+        public void GetSimilarNames_ReturnsMatchesAndLogsTheirNumber(int matchCount)
+        {
+            // Arrange
+            PokemonSearchItemDto[] matches = Enumerable.Range(1, matchCount).Select(number => new PokemonSearchItemDto() { Name = $"Mew {number}" }).ToArray();
+            _pokemonService.Setup(ps => ps.GetPokemonsSearchItemsWithSimilarNames("mew", It.IsAny<int>())).Returns(matches);
+
+            // Act
+            var result = _controller.GetSimilarNames("mew").Result as OkObjectResult;
+
+            // Assert
+            CollectionAssert.AreEqual(matches, result?.Value as PokemonSearchItemDto[]);
+            CollectionAssert.AreEqual(new[] { (LogLevel.Debug, $"Search for mew found {matchCount} matches") }, _logger.Entries);
+        }
+
+        [DataTestMethod]
+        [DataRow(0)]
+        [DataRow(-5)]
+        public void GetRandomPokemon_RejectsAndLogsSizeBelowOne(int size)
+        {
+            // Act
+            var result = _controller.GetRandomPokemon(size);
+
+            // Assert
+            Assert.IsInstanceOfType<BadRequestResult>(result.Result);
+            CollectionAssert.AreEqual(new[] { (LogLevel.Warning, $"Rejected {size} as the number of random Pokemon") }, _logger.Entries);
+        }
+
+        [TestMethod]
+        public void GetRandomPokemon_LogsNothingForAValidSize()
+        {
+            // Arrange
+            Pokemon[] pokemons = { new Pokemon() { Name = "Mew" } };
+            _pokemonService.Setup(ps => ps.GetRandomPokemons(1)).Returns(pokemons);
+
+            // Act
+            var result = _controller.GetRandomPokemon(1);
+
+            // Assert
+            Assert.AreSame(pokemons, result.Value);
+            Assert.AreEqual(0, _logger.Entries.Count);
         }
 
         [TestMethod]

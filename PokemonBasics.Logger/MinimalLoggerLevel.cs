@@ -1,10 +1,10 @@
-﻿namespace PokemonBasics.Logger
+namespace PokemonBasics.Logger
 {
     public enum MinimalLoggerLevel
     {
         Debug,
-        Info,
-        Warn,
+        Information,
+        Warning,
         Error
     }
 }
