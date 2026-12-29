@@ -11,10 +11,10 @@ namespace PokemonBasics.Models.Abilities
         public Guid Id { get; private set; }
         public Guid PokemonId { get; set; }
         [ForeignKey(nameof(PokemonId))]
-        public Pokemon Pokemon { get; set; }
+        public Pokemon Pokemon { get; set; } = null!;
         public Guid AbilityId { get; set; }
         [ForeignKey(nameof(AbilityId))]
-        public Ability Ability { get; set; }
+        public Ability Ability { get; set; } = null!;
         public bool Hidden { get; set; } = false;
         public int Slot { get; set; }
     }

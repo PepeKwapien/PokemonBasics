@@ -8,12 +8,12 @@ namespace PokemonBasics.Models.Pokedexes
     {
         [Key]
         public Guid Id { get; set; }
-        public string Name { get; set; }
+        public string Name { get; set; } = null!;
         [EnumDataType(typeof(Regions))]
         public Regions? Region { get; set; }
         [StringLength(128)]
-        public string Description { get; set; }
-        public ICollection<PokemonEntry> Pokemons { get; set; }
-        public ICollection<Game> Games { get; set; }
+        public string Description { get; set; } = null!;
+        public ICollection<PokemonEntry> Pokemons { get; set; } = null!;
+        public ICollection<Game> Games { get; set; } = null!;
     }
 }

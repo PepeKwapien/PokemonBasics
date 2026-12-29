@@ -274,6 +274,7 @@ namespace PokemonBasics.Tests.API.DTOs
 
             // Arrange
             Assert.IsTrue(result);
+            Assert.AreEqual(firstItem.GetHashCode(), secondItem.GetHashCode());
         }
     }
 }

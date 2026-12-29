@@ -12,8 +12,8 @@ namespace PokemonBasics.Tests.API.Services
     [TestClass]
     public class PokemonServiceTests
     {
-        private Mock<IPokemonRepository> _pokemonRepository;
-        private PokemonService _pokemonService;
+        private Mock<IPokemonRepository> _pokemonRepository = null!;
+        private PokemonService _pokemonService = null!;
 
         [TestInitialize]
         public void Initialize()

@@ -8,8 +8,8 @@ Run from the repository root with the Bash tool, one after another (they share b
 
 | Gate | Command | Passes when |
 | --- | --- | --- |
-| Build | `DOTNET_CLI_UI_LANGUAGE=en dotnet build PokemonBasics.sln -nologo -v q --no-incremental 2>&1 \| tail -n 5` | 0 errors, **no more than 384 warnings** (baseline) |
-| Tests | `DOTNET_CLI_UI_LANGUAGE=en dotnet test PokemonBasics.sln -nologo -v q --no-build 2>&1 \| tail -n 30` | all pass (baseline: 162) |
+| Build | `DOTNET_CLI_UI_LANGUAGE=en dotnet build PokemonBasics.sln -nologo -v q --no-incremental 2>&1 \| tail -n 5` | 0 errors, **no more than 15 warnings** (baseline) |
+| Tests | `DOTNET_CLI_UI_LANGUAGE=en dotnet test PokemonBasics.sln -nologo -v q --no-build 2>&1 \| tail -n 30` | all pass (baseline: 164) |
 | Migrations | `dotnet ef migrations has-pending-model-changes --project PokemonBasics.DataAccess --startup-project PokemonBasics.API --no-build` | only when `Models` or `DataAccess` changed: "No changes have been made to the model" |
 
 - `--no-incremental` matters: an incremental build hides the warnings of projects it skips.
@@ -62,7 +62,7 @@ Not caused by new work. A contract may fix one when it touches that area; then r
 | K8 | Crawler | `FindRegionalFormsInSpecies` can return null elements. `EvolutionMapper` skips them in one branch only, and `AlternateFormMapper` assumes the default form exists: elsewhere a skipped Pokemon causes a `NullReferenceException`. |
 | K9 | API | `random` returns entities instead of a DTO and has no upper limit on `size`. |
 | K10 | API | Repositories load whole tables and filter in memory (`AsEnumerable`), on every request. |
-| K12 | Build | 384 warnings, mostly CS8618 (non-nullable property without a value). |
+| K12 | Build | 15 nullable warnings, each at a place where a null is really possible: a missing English name (4 mappers), `FindGameBySimpleName` without a match (2), a missing species (2), an unknown type, a missing CORS setting (3), and K7 and K8 (3). Fix them by handling the null, not with `!`. |
 | K13 | Tests | No tests for the requesters, `Orchestrator`, `ImageManager` or the crawler's `Program`. |
 | K14 | CI | No pipeline; gates run locally only. |
 | K15 | Security | A custom Postgres password was committed in `DataAccess/App.config` (4bee3fa) and `PokemonAPI/docker-compose.yml` (b3f9726) and replaced by a placeholder in 5fcab10. It is still in the history of `origin/main`: treat it as leaked and change it wherever it is used. |

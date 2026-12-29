@@ -9,9 +9,9 @@ namespace PokemonBasics.Models.Pokemons
         public Guid Id { get; set; }
         public Guid OriginalId { get; set; }
         [ForeignKey(nameof(OriginalId))]
-        public Pokemon Original { get; set; }
+        public Pokemon Original { get; set; } = null!;
         public Guid VariantId { get; set; }
         [ForeignKey(nameof(VariantId))]
-        public Pokemon Variant { get; set; }
+        public Pokemon Variant { get; set; } = null!;
     }
 }

@@ -15,13 +15,13 @@ namespace PokemonBasics.Tests.ExternalApiCrawler.Mappers
     [TestClass]
     public class AbilityMapperTests
     {
-        private Mock<ILogger> _logger;
-        private Mock<IPokemonDatabaseContext> _databaseContext;
-        private List<GenerationDto> _generationDtos;
-        private List<AbilityDto> _abilityDtos;
-        private List<Generation> _generations;
-        private List<Ability> _abilities;
-        private AbilityMapper _mapper;
+        private Mock<ILogger> _logger = null!;
+        private Mock<IPokemonDatabaseContext> _databaseContext = null!;
+        private List<GenerationDto> _generationDtos = null!;
+        private List<AbilityDto> _abilityDtos = null!;
+        private List<Generation> _generations = null!;
+        private List<Ability> _abilities = null!;
+        private AbilityMapper _mapper = null!;
 
         [TestInitialize]
         public void Initialize()

@@ -4,8 +4,8 @@ namespace PokemonBasics.API.DTOs
 {
     public class AbilityDto
     {
-        public string Name { get; set; }
-        public string Effect { get; set; }
+        public string Name { get; set; } = null!;
+        public string Effect { get; set; } = null!;
 
         public override bool Equals(object? obj)
         {
@@ -16,9 +16,14 @@ namespace PokemonBasics.API.DTOs
             }
             else
             {
-                AbilityDto ad = obj as AbilityDto;
+                AbilityDto ad = (AbilityDto)obj;
                 return Name == ad.Name;
             }
+        }
+
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(Name);
         }
 
         public static AbilityDto FromAbility(Ability ability)

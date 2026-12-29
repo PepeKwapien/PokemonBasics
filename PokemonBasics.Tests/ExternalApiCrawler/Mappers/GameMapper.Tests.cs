@@ -18,14 +18,14 @@ namespace PokemonBasics.Tests.ExternalApiCrawler.Mappers
     [TestClass]
     public class GameMapperTests
     {
-        private Mock<ILogger> _logger;
-        private Mock<IPokemonDatabaseContext> _databaseContext;
-        private string _generationName;
-        private List<GenerationDto> _generationDtos;
-        private List<GamesDto> _gamesDtos;
-        private List<Generation> _generations;
-        private List<Game> _games;
-        private GameMapper _mapper;
+        private Mock<ILogger> _logger = null!;
+        private Mock<IPokemonDatabaseContext> _databaseContext = null!;
+        private string _generationName = null!;
+        private List<GenerationDto> _generationDtos = null!;
+        private List<GamesDto> _gamesDtos = null!;
+        private List<Generation> _generations = null!;
+        private List<Game> _games = null!;
+        private GameMapper _mapper = null!;
 
         [TestInitialize]
         public void Initialize()

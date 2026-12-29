@@ -30,7 +30,7 @@ namespace PokemonBasics.ExternalApiCrawler.Mappers
 
                 foreach (var pokemonEntry in pokedexDto.pokemon_entries)
                 {
-                    PokemonSpeciesDto matchingSpecies = _pokemonSpeciesDtos.FirstOrDefault(dto => dto.name.Equals(pokemonEntry.pokemon_species.name));
+                    PokemonSpeciesDto? matchingSpecies = _pokemonSpeciesDtos.FirstOrDefault(dto => dto.name.Equals(pokemonEntry.pokemon_species.name));
 
                     foreach (var variety in matchingSpecies.varieties)
                     {

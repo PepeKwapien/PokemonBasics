@@ -47,6 +47,7 @@ namespace PokemonBasics.Tests.API.Models
 
             // Arrange
             Assert.IsTrue(result);
+            Assert.AreEqual(firstItem.GetHashCode(), secondItem.GetHashCode());
         }
 
         [TestMethod]
@@ -187,6 +188,7 @@ namespace PokemonBasics.Tests.API.Models
 
             // Arrange
             Assert.IsTrue(result);
+            Assert.AreEqual(firstItem.GetHashCode(), secondItem.GetHashCode());
         }
     }
 }

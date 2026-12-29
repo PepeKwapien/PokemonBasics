@@ -4,8 +4,8 @@ namespace PokemonBasics.API.DTOs
 {
     public class PokemonTypeDto
     {
-        public string Name { get; set; }
-        public string Color { get; set; }
+        public string Name { get; set; } = null!;
+        public string Color { get; set; } = null!;
 
         public static PokemonTypeDto FromPokemonType(PokemonType pokemonType)
         {
@@ -25,9 +25,14 @@ namespace PokemonBasics.API.DTOs
             }
             else
             {
-                PokemonTypeDto ptd = obj as PokemonTypeDto;
+                PokemonTypeDto ptd = (PokemonTypeDto)obj;
                 return Name == ptd.Name && Color == ptd.Color;
             }
+        }
+
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(Name, Color);
         }
     }
 }

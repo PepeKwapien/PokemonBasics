@@ -322,8 +322,8 @@ namespace PokemonBasics.ExternalApiCrawler.Mappers
 
         private class EvolutionTriggerPair
         {
-            public Pokemon pokemon;
-            public EvolutionDetail detail;
+            public Pokemon pokemon = null!;
+            public EvolutionDetail detail = null!;
         }
     }
 }

@@ -33,7 +33,7 @@ namespace PokemonBasics.ExternalApiCrawler.Mappers
                 {
                     continue;
                 }
-                PokemonSpeciesDto pokemonSpecies = FindMatchingPokemonSpecies(pokemonDto.species.name);
+                PokemonSpeciesDto? pokemonSpecies = FindMatchingPokemonSpecies(pokemonDto.species.name);
                 Generation generation = EntityFinderHelper.FindEntityByDtoName(_dbContext.Generations, pokemonSpecies.generation.name, _generationDtos, _logger);
                 string name = StringHelper.Normalize(pokemonDto.name);
                 string genera = LanguageVersionHelper.FindEnglishVersion(pokemonSpecies.genera)?.genus ?? "-";
@@ -101,7 +101,7 @@ namespace PokemonBasics.ExternalApiCrawler.Mappers
             _generationDtos = generations;
         }
 
-        private PokemonSpeciesDto FindMatchingPokemonSpecies(string name)
+        private PokemonSpeciesDto? FindMatchingPokemonSpecies(string name)
         {
             return _pokemonSpeciesDtos.FirstOrDefault(psd => psd.name.ToLower() == name.ToLower());
         }

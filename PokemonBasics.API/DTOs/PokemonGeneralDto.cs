@@ -5,7 +5,7 @@ namespace PokemonBasics.API.DTOs
 {
     public class PokemonGeneralDto
     {
-        public string Name { get; set; }
+        public string Name { get; set; } = null!;
         public string? Image { get; set; }
         public int? Number { get; set; }
         public int HP { get; set; }
@@ -15,8 +15,8 @@ namespace PokemonBasics.API.DTOs
         public int SpecialDefense { get; set; }
         public int Speed { get; set; }
         public List<AbilityDto> Abilities { get; set; } = new();
-        public PokemonDefensiveCharacteristics DefensiveRelations { get; set; }
-        public PokemonTypeCharacteristics PrimaryType { get; set; }
+        public PokemonDefensiveCharacteristics DefensiveRelations { get; set; } = null!;
+        public PokemonTypeCharacteristics PrimaryType { get; set; } = null!;
         public PokemonTypeCharacteristics? SecondaryType { get; set; }
 
         public override bool Equals(object? obj)
@@ -28,7 +28,7 @@ namespace PokemonBasics.API.DTOs
             }
             else
             {
-                PokemonGeneralDto pgd = obj as PokemonGeneralDto;
+                PokemonGeneralDto pgd = (PokemonGeneralDto)obj;
                 return
                     Name == pgd.Name &&
                     Image == pgd.Image &&
@@ -44,6 +44,11 @@ namespace PokemonBasics.API.DTOs
                     PrimaryType.Equals(pgd.PrimaryType) &&
                     (SecondaryType == null && pgd.SecondaryType == null || (SecondaryType != null && SecondaryType.Equals(pgd.SecondaryType)));
             }
+        }
+
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(Name, Image, Number, PrimaryType, SecondaryType);
         }
 
         public static PokemonGeneralDto FromPokemonAbilitiesAndTypes(

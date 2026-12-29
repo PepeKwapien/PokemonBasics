@@ -18,7 +18,7 @@
         public int? relative_physical_stats { get; set; }
         public string? time_of_day { get; set; }
         public Name? trade_species { get; set; }
-        public Name trigger { get; set; }
+        public Name trigger { get; set; } = null!;
         public bool turn_upside_down { get; set; }
     }
 }

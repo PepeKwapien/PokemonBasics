@@ -29,7 +29,7 @@ namespace PokemonBasics.API.Models
             }
             else
             {
-                PokemonDefensiveCharacteristics pdc = obj as PokemonDefensiveCharacteristics;
+                PokemonDefensiveCharacteristics pdc = (PokemonDefensiveCharacteristics)obj;
                 return
                     No.Count == pdc.No.Count && No.All(pdc.No.Contains) &&
                     Quarter.Count ==  pdc.Quarter.Count && Quarter.All(pdc.Quarter.Contains) &&
@@ -38,6 +38,12 @@ namespace PokemonBasics.API.Models
                     Double.Count == pdc.Double.Count && Double.All(pdc.Double.Contains) &&
                     Quadruple.Count == pdc.Quadruple.Count && Quadruple.All(pdc.Quadruple.Contains);
             }
+        }
+
+        public override int GetHashCode()
+        {
+            // Equals ignores the order of the lists, so only their sizes can be used
+            return HashCode.Combine(No.Count, Quarter.Count, Half.Count, Neutral.Count, Double.Count, Quadruple.Count);
         }
     }
 }

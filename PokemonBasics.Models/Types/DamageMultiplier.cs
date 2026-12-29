@@ -10,10 +10,10 @@ namespace PokemonBasics.Models.Types
         public Guid Id { get; set; }
         public Guid TypeId { get; set; }
         [ForeignKey(nameof(TypeId))]
-        public PokemonType Type { get; set; }
+        public PokemonType Type { get; set; } = null!;
         public Guid AgainstId { get; set; }
         [ForeignKey(nameof(AgainstId))]
-        public PokemonType Against { get; set; }
+        public PokemonType Against { get; set; } = null!;
         public double Multiplier { get; set; }
     }
 }

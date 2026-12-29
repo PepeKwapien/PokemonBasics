@@ -13,9 +13,9 @@ namespace PokemonBasics.Tests.API.Repositories
     [TestClass]
     public class AbilityRepositoryTests
     {
-        private Mock<IPokemonDatabaseContext> _dbContext;
-        private List<PokemonAbility> _pokemonAbilities;
-        private IAbilityRepository _abilityRepository;
+        private Mock<IPokemonDatabaseContext> _dbContext = null!;
+        private List<PokemonAbility> _pokemonAbilities = null!;
+        private IAbilityRepository _abilityRepository = null!;
 
         [TestInitialize]
         public void Initialize()

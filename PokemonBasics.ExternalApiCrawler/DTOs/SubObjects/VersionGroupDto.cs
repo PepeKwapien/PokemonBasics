@@ -2,10 +2,10 @@
 {
     public class VersionGroupDto
     {
-        public Name generation { get; set; }
-        public string name { get; set; }
-        public NameWithUrl[] versions { get; set; }
-        public Name[] pokedexes { get; set; }
-        public Name[] regions { get; set; }
+        public Name generation { get; set; } = null!;
+        public string name { get; set; } = null!;
+        public NameWithUrl[] versions { get; set; } = null!;
+        public Name[] pokedexes { get; set; } = null!;
+        public Name[] regions { get; set; } = null!;
     }
 }

@@ -15,14 +15,14 @@ namespace PokemonBasics.Tests.ExternalApiCrawler.Mappers
     [TestClass]
     public class DamageMultiplierMapperTests
     {
-        private string _typeName1;
-        private string _typeName2;
+        private string _typeName1 = null!;
+        private string _typeName2 = null!;
 
-        private Mock<ILogger> _logger;
-        private Mock<IPokemonDatabaseContext> _databaseContext;
-        private List<PokemonTypeDto> _pokemonTypeDtos;
-        private List<PokemonType> _pokemonTypes;
-        private DamageMultiplierMapper _damageMultiplierMapper;
+        private Mock<ILogger> _logger = null!;
+        private Mock<IPokemonDatabaseContext> _databaseContext = null!;
+        private List<PokemonTypeDto> _pokemonTypeDtos = null!;
+        private List<PokemonType> _pokemonTypes = null!;
+        private DamageMultiplierMapper _damageMultiplierMapper = null!;
 
         [TestInitialize]
         public void TestInitialize()

@@ -27,7 +27,7 @@ namespace PokemonBasics.ExternalApiCrawler.Helpers
             where T : class, IModel, IHasName
             where TDto : class, IDto, IMultiLanguageNames
         {
-            TDto dtoWithMatchingName = dtos.FirstOrDefault(dto => dto.name.ToLower() == simpleName.ToLower());
+            TDto? dtoWithMatchingName = dtos.FirstOrDefault(dto => dto.name.ToLower() == simpleName.ToLower());
 
             if(dtoWithMatchingName == null)
             {
@@ -35,7 +35,7 @@ namespace PokemonBasics.ExternalApiCrawler.Helpers
             }
 
             string databaseName = LanguageVersionHelper.FindEnglishVersion(dtoWithMatchingName.names)?.name ?? StringHelper.Normalize(simpleName);
-            T foundEntity = dbSet.FirstOrDefault(entity => entity.Name.Equals(databaseName));
+            T? foundEntity = dbSet.FirstOrDefault(entity => entity.Name.Equals(databaseName));
 
             if(foundEntity == null)
             {
@@ -53,9 +53,9 @@ namespace PokemonBasics.ExternalApiCrawler.Helpers
             return foundPokemon;
         }
 
-        public static Game FindGameBySimpleName(DbSet<Game> gamesSet, string versionGroupName, List<GamesDto> gamesDtos, ILogger? logger = null)
+        public static Game? FindGameBySimpleName(DbSet<Game> gamesSet, string versionGroupName, List<GamesDto> gamesDtos, ILogger? logger = null)
         {
-            GamesDto gamesDto = gamesDtos.FirstOrDefault(gamesDto => gamesDto.VersionGroup.name.Equals(versionGroupName));
+            GamesDto? gamesDto = gamesDtos.FirstOrDefault(gamesDto => gamesDto.VersionGroup.name.Equals(versionGroupName));
 
             if (gamesDto == null)
             {
@@ -63,7 +63,7 @@ namespace PokemonBasics.ExternalApiCrawler.Helpers
             }
 
             string databaseName = StringHelper.Normalize(versionGroupName);
-            Game foundGame = gamesSet.FirstOrDefault(game => game.Name.Equals(databaseName));
+            Game? foundGame = gamesSet.FirstOrDefault(game => game.Name.Equals(databaseName));
 
             return foundGame;
         }
@@ -76,7 +76,7 @@ namespace PokemonBasics.ExternalApiCrawler.Helpers
         {
             List<Pokemon> pokemons = new List<Pokemon>();
 
-            PokemonSpeciesDto matchingSpecies = pokemonSpeciesDtos.FirstOrDefault(psd => psd.name == speciesName);
+            PokemonSpeciesDto? matchingSpecies = pokemonSpeciesDtos.FirstOrDefault(psd => psd.name == speciesName);
 
             if(matchingSpecies == null)
             {

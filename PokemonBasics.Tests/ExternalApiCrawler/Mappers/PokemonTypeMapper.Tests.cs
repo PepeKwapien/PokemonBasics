@@ -14,14 +14,14 @@ namespace PokemonBasics.Tests.ExternalApiCrawler.Mappers
     [TestClass]
     public class PokemonTypeMapperTests
     {
-        private string _typeName1;
-        private string _typeName2;
+        private string _typeName1 = null!;
+        private string _typeName2 = null!;
 
-        private Mock<ILogger> _logger;
-        private Mock<IPokemonDatabaseContext> _databaseContext;
-        private List<PokemonTypeDto> _pokemonTypeDtos;
-        private List<PokemonType> _pokemonTypes;
-        private PokemonTypeMapper _pokemonTypeMapper;
+        private Mock<ILogger> _logger = null!;
+        private Mock<IPokemonDatabaseContext> _databaseContext = null!;
+        private List<PokemonTypeDto> _pokemonTypeDtos = null!;
+        private List<PokemonType> _pokemonTypes = null!;
+        private PokemonTypeMapper _pokemonTypeMapper = null!;
 
         [TestInitialize]
         public void TestInitialize()

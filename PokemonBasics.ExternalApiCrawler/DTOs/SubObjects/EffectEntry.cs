@@ -2,7 +2,7 @@
 {
     public class EffectEntry : ILanguageVersion
     {
-        public string effect { get; set; }
-        public Name language { get; set; }
+        public string effect { get; set; } = null!;
+        public Name language { get; set; } = null!;
     }
 }

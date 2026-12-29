@@ -12,10 +12,10 @@ namespace PokemonBasics.Tests.API.Repositories
     [TestClass]
     public class PokemonTypeRepositoryTests
     {
-        private Mock<IPokemonDatabaseContext> _databaseContext;
-        private List<PokemonType> _types;
-        private List<DamageMultiplier> _damageMultipliers;
-        private IPokemonTypeRepository _typeRepository;
+        private Mock<IPokemonDatabaseContext> _databaseContext = null!;
+        private List<PokemonType> _types = null!;
+        private List<DamageMultiplier> _damageMultipliers = null!;
+        private IPokemonTypeRepository _typeRepository = null!;
 
         [TestInitialize]
         public void Initialize()

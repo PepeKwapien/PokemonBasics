@@ -15,12 +15,12 @@ namespace PokemonBasics.Tests.ExternalApiCrawler.Mappers
     [TestClass]
     public class GameVersionMapperTests
     {
-        private Mock<ILogger> _logger;
-        private Mock<IPokemonDatabaseContext> _databaseContext;
-        private List<GamesDto> _gamesDtos;
-        private List<Game> _games;
-        private List<GameVersion> _gameVersions;
-        private GameVersionMapper _mapper;
+        private Mock<ILogger> _logger = null!;
+        private Mock<IPokemonDatabaseContext> _databaseContext = null!;
+        private List<GamesDto> _gamesDtos = null!;
+        private List<Game> _games = null!;
+        private List<GameVersion> _gameVersions = null!;
+        private GameVersionMapper _mapper = null!;
 
         [TestInitialize]
         public void Initialize()

@@ -2,6 +2,6 @@
 {
     public class GameIndice
     {
-        public Name generation { get; set; }
+        public Name generation { get; set; } = null!;
     }
 }

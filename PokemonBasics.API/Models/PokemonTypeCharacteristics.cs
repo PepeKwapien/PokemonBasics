@@ -6,8 +6,8 @@ namespace PokemonBasics.API.Models
 {
     public class PokemonTypeCharacteristics
     {
-        public string Name { get; set; }
-        public string Color { get; set; }
+        public string Name { get; set; } = null!;
+        public string Color { get; set; } = null!;
         public List<PokemonTypeDto> NoTo { get; set; } = new();
         public List<PokemonTypeDto> NoFrom { get; set; } = new();
         public List<PokemonTypeDto> HalfTo { get; set; } = new();
@@ -24,7 +24,7 @@ namespace PokemonBasics.API.Models
             }
             else
             {
-                PokemonTypeCharacteristics ptc = obj as PokemonTypeCharacteristics;
+                PokemonTypeCharacteristics ptc = (PokemonTypeCharacteristics)obj;
                 return
                     Name == ptc.Name &&
                     Color == ptc.Color &&
@@ -35,6 +35,11 @@ namespace PokemonBasics.API.Models
                     DoubleTo.Count == ptc.DoubleTo.Count && DoubleTo.All(ptc.DoubleTo.Contains) &&
                     DoubleFrom.Count == ptc.DoubleFrom.Count && DoubleFrom.All(ptc.DoubleFrom.Contains);
             }
+        }
+
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(Name, Color);
         }
 
         public static PokemonTypeCharacteristics FromPokemonTypeAndDamageMultipliers(PokemonType type, List<DamageMultiplier> multipliers)

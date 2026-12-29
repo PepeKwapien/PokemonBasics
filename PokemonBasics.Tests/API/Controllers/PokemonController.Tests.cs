@@ -18,15 +18,15 @@ namespace PokemonBasics.Tests.API.Controllers
     [TestClass]
     public class PokemonControllerTests
     {
-        private Mock<IPokemonService> _pokemonService;
-        private Mock<IPokemonTypeService> _pokemonTypeService;
-        private Mock<IAbilityService> _abilityService;
+        private Mock<IPokemonService> _pokemonService = null!;
+        private Mock<IPokemonTypeService> _pokemonTypeService = null!;
+        private Mock<IAbilityService> _abilityService = null!;
         private readonly ListLogger<PokemonController> _logger = new();
-        private PokemonController _controller;
+        private PokemonController _controller = null!;
 
-        private PokemonDefensiveCharacteristics _defensiveStats;
-        private PokemonTypeCharacteristics _firstType;
-        private PokemonTypeCharacteristics _secondType;
+        private PokemonDefensiveCharacteristics _defensiveStats = null!;
+        private PokemonTypeCharacteristics _firstType = null!;
+        private PokemonTypeCharacteristics _secondType = null!;
 
         [TestInitialize]
         public void Initialize()
@@ -184,14 +184,14 @@ namespace PokemonBasics.Tests.API.Controllers
         public void GetGeneralInformation_ReturnsNotFoundIfPokemonNotFound()
         {
             // Arrange
-            _pokemonService.Setup(ps => ps.GetPokemonByName(It.IsAny<string>())).Returns<Pokemon>(null);
+            _pokemonService.Setup(ps => ps.GetPokemonByName(It.IsAny<string>())).Returns((Pokemon?)null);
 
             // Act
             var result = _controller.GetGeneralInformation("bulbasaur");
 
             // Assert
             Assert.IsNotNull(result);
-            Assert.IsTrue(result.Result.GetType() == typeof(NotFoundResult));
+            Assert.IsTrue(result.Result?.GetType() == typeof(NotFoundResult));
         }
 
         [TestMethod]

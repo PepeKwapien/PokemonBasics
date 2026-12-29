@@ -9,7 +9,7 @@ How code is written here, and the decisions already made. When in doubt, copy th
 - Namespaces are block-scoped (`namespace X { }`). They usually stop at the area, not the full folder path: `Repositories/Pokemons/PokemonRepository.cs` is in `PokemonBasics.API.Repositories`. Copy the neighbors.
 - One public class per file; an interface has its own file (`IPokemonService.cs`).
 - Dependencies come through the constructor into `private readonly _camelCase` fields, against interfaces.
-- Nullable reference types are on, and the build already has many warnings: **new code adds none**. Give new properties a default (`= ""`, `= new()`) or make them nullable.
+- Nullable reference types are on, and **new code adds no warnings**. Give new properties a default (`= ""`, `= new()`) or make them nullable. Existing properties that EF, JSON, the configuration or a test's setup fills have `= null!`: it changes neither the behavior nor the database schema.
 - Comments explain why: a PokeAPI quirk, an exception to a rule.
 - No new NuGet package without a reason in the developer report. Keep all projects on the same EF Core version.
 - No secrets in committed files. Local connection strings stay local.

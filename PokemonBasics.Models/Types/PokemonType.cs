@@ -8,9 +8,9 @@ namespace PokemonBasics.Models.Types
         public Guid Id { get; set; }
         [Required]
         [StringLength(16)]
-        public string Name { get; set; }
+        public string Name { get; set; } = null!;
         [Required]
         [StringLength(16)]
-        public string Color { get; set; }
+        public string Color { get; set; } = null!;
     }
 }

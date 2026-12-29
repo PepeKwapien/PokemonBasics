@@ -14,10 +14,10 @@ namespace PokemonBasics.Models.Pokemons
         public Guid Id { get; set; }
         [Required]
         [StringLength(32)]
-        public string Name { get; set; }
+        public string Name { get; set; } = null!;
         public Guid PrimaryTypeId { get; set; }
         [ForeignKey(nameof(PrimaryTypeId))]
-        public PokemonType PrimaryType { get; set; }
+        public PokemonType PrimaryType { get; set; } = null!;
         public Guid? SecondaryTypeId { get; set; }
         [ForeignKey(nameof(SecondaryTypeId))]
         public PokemonType? SecondaryType { get; set; }
@@ -30,8 +30,8 @@ namespace PokemonBasics.Models.Pokemons
         public double Height { get; set; }
         public double Weight { get; set; }
         public string? Habitat { get; set; }
-        public string EggGroups { get; set; }
-        public string Genera { get; set; }
+        public string EggGroups { get; set; } = null!;
+        public string Genera { get; set; } = null!;
         public bool HasGenderDifferences { get; set; }
         public bool Baby { get; set; }
         public bool Legendary { get; set; }
@@ -41,7 +41,7 @@ namespace PokemonBasics.Models.Pokemons
         public string? ShinySprite { get; set; }
         public Guid GenerationId { get; set; }
         [ForeignKey(nameof(GenerationId))]
-        public Generation Generation { get; set; }
+        public Generation Generation { get; set; } = null!;
 
         public ICollection<PokemonEntry> PokemonEntries { get; set; } = new List<PokemonEntry>();
         public ICollection<PokemonAbility> PokemonAbilities { get; set; } = new List<PokemonAbility>();

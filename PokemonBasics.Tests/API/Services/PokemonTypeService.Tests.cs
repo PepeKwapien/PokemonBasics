@@ -14,27 +14,27 @@ namespace PokemonBasics.Tests.API.Services
     [TestClass]
     public class PokemonTypeServiceTests
     {
-        private Mock<IPokemonDatabaseContext> _databaseContext;
-        private IPokemonTypeRepository _typeRepository;
-        private IPokemonTypeService _service;
-        private PokemonType grass;
-        private PokemonType water;
-        private PokemonType fire;
-        private PokemonType electric;
-        private PokemonType flying;
-        private PokemonType normal;
-        private PokemonType fighting;
-        private PokemonType ground;
-        private PokemonType rock;
-        private PokemonType dark;
-        private PokemonType steel;
-        private PokemonType psychic;
-        private PokemonType fairy;
-        private PokemonType poison;
-        private PokemonType ghost;
-        private PokemonType ice;
-        private PokemonType bug;
-        private PokemonType dragon;
+        private Mock<IPokemonDatabaseContext> _databaseContext = null!;
+        private IPokemonTypeRepository _typeRepository = null!;
+        private IPokemonTypeService _service = null!;
+        private PokemonType grass = null!;
+        private PokemonType water = null!;
+        private PokemonType fire = null!;
+        private PokemonType electric = null!;
+        private PokemonType flying = null!;
+        private PokemonType normal = null!;
+        private PokemonType fighting = null!;
+        private PokemonType ground = null!;
+        private PokemonType rock = null!;
+        private PokemonType dark = null!;
+        private PokemonType steel = null!;
+        private PokemonType psychic = null!;
+        private PokemonType fairy = null!;
+        private PokemonType poison = null!;
+        private PokemonType ghost = null!;
+        private PokemonType ice = null!;
+        private PokemonType bug = null!;
+        private PokemonType dragon = null!;
 
         [TestInitialize]
         public void Initialize()

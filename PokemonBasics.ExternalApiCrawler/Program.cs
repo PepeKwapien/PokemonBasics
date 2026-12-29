@@ -98,7 +98,7 @@ namespace PokemonBasics.ExternalApiCrawler
 
             using (var scope = serviceProvider.CreateScope())
             {
-                var orchestrator = scope.ServiceProvider.GetService<IOrchestrator>();
+                var orchestrator = scope.ServiceProvider.GetRequiredService<IOrchestrator>();
                 bool result = await orchestrator.Start();
                 Console.WriteLine($"{(result ? "Yay" : "Nay")}");
 

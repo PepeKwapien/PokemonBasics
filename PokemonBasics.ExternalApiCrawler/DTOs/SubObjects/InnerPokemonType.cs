@@ -2,6 +2,6 @@
 {
     public class InnerPokemonType
     {
-        public Name type { get; set; }
+        public Name type { get; set; } = null!;
     }
 }

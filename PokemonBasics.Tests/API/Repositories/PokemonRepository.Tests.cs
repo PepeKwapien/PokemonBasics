@@ -13,11 +13,11 @@ namespace PokemonBasics.Tests.API.Repositories
     [TestClass]
     public class PokemonRepositoryTests
     {
-        private Mock<IPokemonDatabaseContext> _databaseContext;
-        private List<Pokemon> _pokemons;
-        private List<PokemonEntry> _pokemonEntries;
-        private List<Pokedex> _pokedexes;
-        private IPokemonRepository _pokemonRepository;
+        private Mock<IPokemonDatabaseContext> _databaseContext = null!;
+        private List<Pokemon> _pokemons = null!;
+        private List<PokemonEntry> _pokemonEntries = null!;
+        private List<Pokedex> _pokedexes = null!;
+        private IPokemonRepository _pokemonRepository = null!;
 
         [TestInitialize] public void Initialize()
         {
@@ -130,7 +130,7 @@ namespace PokemonBasics.Tests.API.Repositories
             // Arrange
 
             // Act
-            Pokemon result = _pokemonRepository.GetByName("charmander");
+            Pokemon? result = _pokemonRepository.GetByName("charmander");
 
             // Assert
             Assert.IsNotNull(result);

@@ -38,7 +38,7 @@ namespace PokemonBasics.API.Controllers
         [HttpGet]
         public ActionResult<PokemonGeneralDto> GetGeneralInformation(string pokemonName)
         {
-            Pokemon pokemon = _pokemonService.GetPokemonByName(pokemonName);
+            Pokemon? pokemon = _pokemonService.GetPokemonByName(pokemonName);
 
             if(pokemon == null)
             {

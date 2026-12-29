@@ -17,15 +17,15 @@ namespace PokemonBasics.Tests.ExternalApiCrawler.Mappers
     [TestClass]
     public class PokemonMoveMapperTests
     {
-        private Mock<ILogger> _logger;
-        private Mock<IPokemonDatabaseContext> _databaseContext;
-        private List<PokemonDto> _pokemonDtos;
-        private List<MoveDto> _moveDtos;
-        private List<GamesDto> _gamesDtos;
-        private List<Pokemon> _pokemons;
-        private List<Move> _moves;
-        private List<Game> _games;
-        private PokemonMoveMapper _mapper;
+        private Mock<ILogger> _logger = null!;
+        private Mock<IPokemonDatabaseContext> _databaseContext = null!;
+        private List<PokemonDto> _pokemonDtos = null!;
+        private List<MoveDto> _moveDtos = null!;
+        private List<GamesDto> _gamesDtos = null!;
+        private List<Pokemon> _pokemons = null!;
+        private List<Move> _moves = null!;
+        private List<Game> _games = null!;
+        private PokemonMoveMapper _mapper = null!;
 
         [TestInitialize]
         public void Initialize()

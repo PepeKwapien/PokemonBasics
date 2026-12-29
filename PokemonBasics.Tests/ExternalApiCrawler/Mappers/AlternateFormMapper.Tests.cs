@@ -14,10 +14,10 @@ namespace PokemonBasics.Tests.ExternalApiCrawler.Mappers
     [TestClass]
     public class AlternateFormMapperTests
     {
-        private Mock<ILogger> _logger;
-        private Mock<IPokemonDatabaseContext> _databaseContext;
-        private List<Pokemon> _pokemons;
-        private AlternateFormMapper _mapper;
+        private Mock<ILogger> _logger = null!;
+        private Mock<IPokemonDatabaseContext> _databaseContext = null!;
+        private List<Pokemon> _pokemons = null!;
+        private AlternateFormMapper _mapper = null!;
 
         [TestInitialize]
         public void Initialize()

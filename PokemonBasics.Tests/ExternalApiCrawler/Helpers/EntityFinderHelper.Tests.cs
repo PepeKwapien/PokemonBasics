@@ -20,11 +20,11 @@ namespace PokemonBasics.Tests.ExternalApiCrawler.Helpers
     [TestClass]
     public class EntityFinderHelperTests
     {
-        private Mock<IPokemonDatabaseContext> _databaseContext;
-        private List<GamesDto> _gamesDtos;
-        private List<Game> _games;
-        private List<GenerationDto> _generationDtos;
-        private List<Generation> _generations;
+        private Mock<IPokemonDatabaseContext> _databaseContext = null!;
+        private List<GamesDto> _gamesDtos = null!;
+        private List<Game> _games = null!;
+        private List<GenerationDto> _generationDtos = null!;
+        private List<Generation> _generations = null!;
 
         [TestInitialize]
         public void Initialize()

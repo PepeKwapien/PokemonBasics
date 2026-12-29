@@ -7,11 +7,11 @@ namespace PokemonBasics.Tests.ExternalApiCrawler.Helpers
     [TestClass]
     public class LanguageVersionHelperTests
     {
-        private NameWithLanguage[] _languagesVersions;
-        private NameWithLanguage _englishVersion;
-        private NameWithLanguage _germanVersion;
-        private NameWithLanguage _frenchVersion;
-        private NameWithLanguage _japaneseVersion;
+        private NameWithLanguage[] _languagesVersions = null!;
+        private NameWithLanguage _englishVersion = null!;
+        private NameWithLanguage _germanVersion = null!;
+        private NameWithLanguage _frenchVersion = null!;
+        private NameWithLanguage _japaneseVersion = null!;
 
         [TestInitialize]
         public void Initialize()

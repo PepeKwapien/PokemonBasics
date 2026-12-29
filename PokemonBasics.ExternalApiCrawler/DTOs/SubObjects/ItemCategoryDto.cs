@@ -2,6 +2,6 @@
 {
     public class ItemCategoryDto
     {
-        public Url[] items { get; set; }
+        public Url[] items { get; set; } = null!;
     }
 }

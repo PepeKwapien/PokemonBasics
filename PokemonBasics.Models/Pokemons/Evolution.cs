@@ -11,13 +11,13 @@ namespace PokemonBasics.Models.Pokemons
         public Guid Id { get; private set; }
         public Guid PokemonId { get; set; }
         [ForeignKey(nameof(PokemonId))]
-        public Pokemon Pokemon { get; set; }
+        public Pokemon Pokemon { get; set; } = null!;
         public Guid IntoId { get; set; }
         [ForeignKey(nameof(IntoId))]
-        public Pokemon Into { get; set; }
+        public Pokemon Into { get; set; } = null!;
         [Required]
         [StringLength(64)]
-        public string Trigger { get; set; }
+        public string Trigger { get; set; } = null!;
         public string? Gender { get; set; }
         public string? HeldItem { get; set; }
         public string? Item { get; set; }

@@ -44,8 +44,8 @@ namespace PokemonBasics.API
                 builder.Services.AddEndpointsApiExplorer();
                 builder.Services.AddSwaggerGen();
 
-                string pokeWeaknessCorsName = builder.Configuration.GetValue<string>("Cors:PokeWeakness:Name");
-                string pokeWeaknessCorsUrl = builder.Configuration.GetValue<string>("Cors:PokeWeakness:Url");
+                string? pokeWeaknessCorsName = builder.Configuration.GetValue<string>("Cors:PokeWeakness:Name");
+                string? pokeWeaknessCorsUrl = builder.Configuration.GetValue<string>("Cors:PokeWeakness:Url");
 
                 builder.Services.AddCors(options => options.AddPolicy(pokeWeaknessCorsName,
                     builder => builder

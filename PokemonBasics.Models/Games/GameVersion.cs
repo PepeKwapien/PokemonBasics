@@ -9,9 +9,9 @@ namespace PokemonBasics.Models.Games
         public Guid Id { get; set; }
         [Required]
         [StringLength(32)]
-        public string Name { get; set; }
+        public string Name { get; set; } = null!;
         public Guid GameId { get; set; }
         [ForeignKey(nameof(GameId))]
-        public Game Game { get; set; }
+        public Game Game { get; set; } = null!;
     }
 }

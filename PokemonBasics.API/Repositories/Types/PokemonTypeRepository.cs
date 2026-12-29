@@ -18,7 +18,7 @@ namespace PokemonBasics.API.Repositories
             return _databaseContext.Types.Where(type => type.Name != "Shadow" && type.Name != "???").ToList();
         }
 
-        public PokemonType GetTypeByName(string name)
+        public PokemonType? GetTypeByName(string name)
         {
             return _databaseContext.Types.AsEnumerable().FirstOrDefault(type => type.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
         }

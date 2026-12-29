@@ -18,11 +18,11 @@ namespace PokemonBasics.Tests.ExternalApiCrawler.Helpers
     [TestClass]
     public class RequesterHelperTests
     {
-        private Mock<HttpMessageHandler> _handler;
-        private string _baseAddress;
-        private CountDto _countDto1;
-        private CountDto _countDto2;
-        private PokemonTypeDto _pokemonTypeDto;
+        private Mock<HttpMessageHandler> _handler = null!;
+        private string _baseAddress = null!;
+        private CountDto _countDto1 = null!;
+        private CountDto _countDto2 = null!;
+        private PokemonTypeDto _pokemonTypeDto = null!;
 
         [TestInitialize]
         public void Initialize()
@@ -132,7 +132,7 @@ namespace PokemonBasics.Tests.ExternalApiCrawler.Helpers
             _handler
                 .Protected()
                 .Setup<Task<HttpResponseMessage>>(
-                    "SendAsync", ItExpr.Is<HttpRequestMessage>(r => r.RequestUri.AbsolutePath.Equals("/1")), ItExpr.IsAny<CancellationToken>())
+                    "SendAsync", ItExpr.Is<HttpRequestMessage>(r => r.RequestUri!.AbsolutePath.Equals("/1")), ItExpr.IsAny<CancellationToken>())
                 .ReturnsAsync(new HttpResponseMessage()
                 {
                     StatusCode = HttpStatusCode.OK,
@@ -142,7 +142,7 @@ namespace PokemonBasics.Tests.ExternalApiCrawler.Helpers
             _handler
                 .Protected()
                 .Setup<Task<HttpResponseMessage>>(
-                    "SendAsync", ItExpr.Is<HttpRequestMessage>(r => r.RequestUri.AbsolutePath.Equals("/2")), ItExpr.IsAny<CancellationToken>())
+                    "SendAsync", ItExpr.Is<HttpRequestMessage>(r => r.RequestUri!.AbsolutePath.Equals("/2")), ItExpr.IsAny<CancellationToken>())
                 .ReturnsAsync(new HttpResponseMessage()
                 {
                     StatusCode = HttpStatusCode.OK,
@@ -193,7 +193,7 @@ namespace PokemonBasics.Tests.ExternalApiCrawler.Helpers
                 if (invocation.Method.Name == "SendAsync")
                 {
                     HttpRequestMessage request = (HttpRequestMessage)invocation.Arguments[0];
-                    Assert.IsTrue(urls.Contains(request.RequestUri.ToString()));
+                    Assert.IsTrue(urls.Contains(request.RequestUri!.ToString()));
                 }
             }
         }

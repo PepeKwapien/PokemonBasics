@@ -13,17 +13,17 @@ namespace PokemonBasics.Models.Games
         public Guid Id { get; set; }
         [Required]
         [StringLength(64)]
-        public string Name { get; set; }
+        public string Name { get; set; } = null!;
         [Required]
         [StringLength(64)]
-        public string PrettyName { get; set; }
+        public string PrettyName { get; set; } = null!;
         public Guid GenerationId { get; set; }
         [ForeignKey(nameof(GenerationId))]
-        public Generation Generation { get; set; }
+        public Generation Generation { get; set; } = null!;
         public Regions? MainRegion { get; set; }
 
-        public ICollection<Pokeball> Pokeballs { get; set; }
-        public ICollection<Pokedex> Pokedexes { get; set; }
-        public ICollection<GameVersion> GameVersions { get; set; }
+        public ICollection<Pokeball> Pokeballs { get; set; } = null!;
+        public ICollection<Pokedex> Pokedexes { get; set; } = null!;
+        public ICollection<GameVersion> GameVersions { get; set; } = null!;
     }
 }

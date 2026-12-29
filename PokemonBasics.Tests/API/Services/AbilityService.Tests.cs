@@ -11,8 +11,8 @@ namespace PokemonBasics.Tests.API.Services
     [TestClass]
     public class AbilityServiceTests
     {
-        private Mock<IAbilityRepository> _abilityRepository;
-        private IAbilityService _abilityService;
+        private Mock<IAbilityRepository> _abilityRepository = null!;
+        private IAbilityService _abilityService = null!;
 
         [TestInitialize]
         public void Initialize()

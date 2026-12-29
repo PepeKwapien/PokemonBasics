@@ -27,9 +27,14 @@ namespace PokemonBasics.API.DTOs
             }
             else
             {
-                PokemonSearchItemDto psi = obj as PokemonSearchItemDto;
+                PokemonSearchItemDto psi = (PokemonSearchItemDto)obj;
                 return Name == psi.Name && Image == psi.Image && Number == psi.Number;
             }
+        }
+
+        public override int GetHashCode()
+        {
+            return HashCode.Combine(Name, Image, Number);
         }
     }
 }

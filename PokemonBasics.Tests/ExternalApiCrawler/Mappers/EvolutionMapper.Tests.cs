@@ -15,12 +15,12 @@ namespace PokemonBasics.Tests.ExternalApiCrawler.Mappers
     [TestClass]
     public class EvolutionMapperTests
     {
-        private Mock<ILogger> _logger;
-        private Mock<IPokemonDatabaseContext> _databaseContext;
-        private List<PokemonSpeciesDto> _speciesDtos;
-        private List<Pokemon> _pokemons;
-        private EvolutionMapper _mapper;
-        private EvolvesTo[] _defaultEvolvesTo;
+        private Mock<ILogger> _logger = null!;
+        private Mock<IPokemonDatabaseContext> _databaseContext = null!;
+        private List<PokemonSpeciesDto> _speciesDtos = null!;
+        private List<Pokemon> _pokemons = null!;
+        private EvolutionMapper _mapper = null!;
+        private EvolvesTo[] _defaultEvolvesTo = null!;
 
         [TestInitialize]
         public void Initialize()

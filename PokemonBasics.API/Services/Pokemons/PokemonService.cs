@@ -13,7 +13,7 @@ namespace PokemonBasics.API.Services
             _pokemonRepository = pokemonRepository;
         }
 
-        public Pokemon GetPokemonByName(string name)
+        public Pokemon? GetPokemonByName(string name)
         {
             return _pokemonRepository.GetByName(name);
         }

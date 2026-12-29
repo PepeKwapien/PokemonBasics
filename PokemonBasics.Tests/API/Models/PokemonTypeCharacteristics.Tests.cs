@@ -235,6 +235,7 @@ namespace PokemonBasics.Tests.API.Models
 
             // Assert
             Assert.IsTrue(result);
+            Assert.AreEqual(first.GetHashCode(), second.GetHashCode());
         }
 
         [TestMethod]

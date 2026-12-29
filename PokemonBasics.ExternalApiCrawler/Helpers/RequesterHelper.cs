@@ -25,7 +25,7 @@ namespace PokemonBasics.ExternalApiCrawler.Helpers
             }
             
             var stringifiedContent = await result.Content.ReadAsStringAsync();
-            T dto = JsonSerializer.Deserialize<T>(stringifiedContent);
+            T? dto = JsonSerializer.Deserialize<T>(stringifiedContent);
 
             logger?.Debug($"Object of type {typeof(T)} received from endpoint {path}");
 
@@ -120,7 +120,7 @@ namespace PokemonBasics.ExternalApiCrawler.Helpers
                 }
 
                 string responseContent = await httpResponseMessage.Content.ReadAsStringAsync();
-                ImgurResponse jsonResponse = JsonSerializer.Deserialize<ImgurResponse>(responseContent);
+                ImgurResponse? jsonResponse = JsonSerializer.Deserialize<ImgurResponse>(responseContent);
                 link = jsonResponse.data.link;
             }
             catch (Exception ex)
@@ -133,10 +133,10 @@ namespace PokemonBasics.ExternalApiCrawler.Helpers
 
         public class ImgurResponse
         {
-            public DataImgurResponse data { get; set; }
+            public DataImgurResponse data { get; set; } = null!;
             public class DataImgurResponse
             {
-                public string link { get; set; }
+                public string link { get; set; } = null!;
             }
         }
     }

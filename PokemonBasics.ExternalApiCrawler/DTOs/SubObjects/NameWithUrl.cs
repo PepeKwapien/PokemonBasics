@@ -2,6 +2,6 @@
 {
     public class NameWithUrl : Name
     {
-        public string url { get; set; }
+        public string url { get; set; } = null!;
     }
 }

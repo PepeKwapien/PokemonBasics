@@ -2,7 +2,7 @@
 {
     public class Description : ILanguageVersion
     {
-        public string description { get; set; }
-        public Name language { get; set; }
+        public string description { get; set; } = null!;
+        public Name language { get; set; } = null!;
     }
 }

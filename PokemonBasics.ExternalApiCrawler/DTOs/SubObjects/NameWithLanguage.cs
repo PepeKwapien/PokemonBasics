@@ -2,6 +2,6 @@
 {
     public class NameWithLanguage : Name, ILanguageVersion
     {
-        public Name language { get; set; }
+        public Name language { get; set; } = null!;
     }
 }

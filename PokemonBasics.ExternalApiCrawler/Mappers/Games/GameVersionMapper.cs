@@ -28,7 +28,7 @@ namespace PokemonBasics.ExternalApiCrawler.Mappers
 
                 string gameName = String.Join(" & ", versionNames);
 
-                Game game = EntityFinderHelper.FindGameBySimpleName(_dbContext.Games, gameDto.VersionGroup.name, _games, _logger);
+                Game? game = EntityFinderHelper.FindGameBySimpleName(_dbContext.Games, gameDto.VersionGroup.name, _games, _logger);
 
                 foreach (VersionDto versionDto in gameDto.Versions)
                 {

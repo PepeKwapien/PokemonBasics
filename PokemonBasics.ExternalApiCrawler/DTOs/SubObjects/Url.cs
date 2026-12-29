@@ -2,6 +2,6 @@
 {
     public class Url
     {
-        public string url { get; set; }
+        public string url { get; set; } = null!;
     }
 }

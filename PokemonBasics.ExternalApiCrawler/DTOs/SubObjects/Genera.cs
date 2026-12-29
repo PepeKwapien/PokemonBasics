@@ -2,7 +2,7 @@
 {
     public class Genera : ILanguageVersion
     {
-        public string genus { get; set; }
-        public Name language { get; set; }
+        public string genus { get; set; } = null!;
+        public Name language { get; set; } = null!;
     }
 }
