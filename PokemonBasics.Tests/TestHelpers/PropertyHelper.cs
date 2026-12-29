@@ -2,7 +2,7 @@
 using System.Reflection;
 
 
-namespace Tests.TestHelpers
+namespace PokemonBasics.Tests.TestHelpers
 {
     public class PropertyHelper<T>
     {

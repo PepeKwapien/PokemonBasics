@@ -1,6 +1,6 @@
 ﻿using System.IO;
 
-namespace Logger
+namespace PokemonBasics.Logger
 {
     public class FileLogger : ILogger, IDisposable
     {

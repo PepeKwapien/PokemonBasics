@@ -19,11 +19,11 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\DataAccess\DataAccess.csproj" />
-    <ProjectReference Include="..\ExternalApiCrawler\ExternalApiCrawler.csproj" />
-    <ProjectReference Include="..\Logger\Logger.csproj" />
-    <ProjectReference Include="..\Models\Models.csproj" />
-    <ProjectReference Include="..\PokemonAPI\PokemonAPI.csproj" />
+    <ProjectReference Include="..\PokemonBasics.DataAccess\PokemonBasics.DataAccess.csproj" />
+    <ProjectReference Include="..\PokemonBasics.ExternalApiCrawler\PokemonBasics.ExternalApiCrawler.csproj" />
+    <ProjectReference Include="..\PokemonBasics.Logger\PokemonBasics.Logger.csproj" />
+    <ProjectReference Include="..\PokemonBasics.Models\PokemonBasics.Models.csproj" />
+    <ProjectReference Include="..\PokemonBasics.API\PokemonBasics.API.csproj" />
   </ItemGroup>
 
 </Project>

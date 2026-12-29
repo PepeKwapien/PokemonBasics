@@ -1,5 +1,5 @@
-﻿using ExternalApiCrawler.DTOs;
-using ExternalApiCrawler.Helpers;
+﻿using PokemonBasics.ExternalApiCrawler.DTOs;
+using PokemonBasics.ExternalApiCrawler.Helpers;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
 using Moq.Protected;
@@ -13,7 +13,7 @@ using System.Threading.Tasks;
 using System.Linq;
 using System.Collections.Generic;
 
-namespace Tests.ExternalApiCrawler.Helpers
+namespace PokemonBasics.Tests.ExternalApiCrawler.Helpers
 {
     [TestClass]
     public class RequesterHelperTests

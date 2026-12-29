@@ -1,4 +1,4 @@
-﻿namespace ExternalApiCrawler.DTOs
+﻿namespace PokemonBasics.ExternalApiCrawler.DTOs
 {
     public interface IMultiLanguageNames
     {

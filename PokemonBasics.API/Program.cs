@@ -1,9 +1,9 @@
-using DataAccess;
+using PokemonBasics.DataAccess;
 using Microsoft.EntityFrameworkCore;
-using PokemonAPI.Repositories;
-using PokemonAPI.Services;
+using PokemonBasics.API.Repositories;
+using PokemonBasics.API.Services;
 
-namespace PokemonAPI
+namespace PokemonBasics.API
 {
     public class Program
     {

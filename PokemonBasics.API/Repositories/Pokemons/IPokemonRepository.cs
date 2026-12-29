@@ -1,6 +1,6 @@
-﻿using Models.Pokemons;
+﻿using PokemonBasics.Models.Pokemons;
 
-namespace PokemonAPI.Repositories
+namespace PokemonBasics.API.Repositories
 {
     public interface IPokemonRepository
     {

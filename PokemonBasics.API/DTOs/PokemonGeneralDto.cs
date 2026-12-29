@@ -1,7 +1,7 @@
-﻿using Models.Pokemons;
-using PokemonAPI.Models;
+﻿using PokemonBasics.Models.Pokemons;
+using PokemonBasics.API.Models;
 
-namespace PokemonAPI.DTOs
+namespace PokemonBasics.API.DTOs
 {
     public class PokemonGeneralDto
     {

@@ -1,12 +1,12 @@
 ﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
-using Models.Pokedexes;
-using Models.Pokemons;
-using PokemonAPI.DTOs;
-using PokemonAPI.Models;
+using PokemonBasics.Models.Pokedexes;
+using PokemonBasics.Models.Pokemons;
+using PokemonBasics.API.DTOs;
+using PokemonBasics.API.Models;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Tests.PokemonAPI.DTOs
+namespace PokemonBasics.Tests.API.DTOs
 {
     [TestClass]
     public class PokemonGeneralDtoTests

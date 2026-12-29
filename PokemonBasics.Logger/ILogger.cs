@@ -1,4 +1,4 @@
-﻿namespace Logger
+﻿namespace PokemonBasics.Logger
 {
     public interface ILogger
     {

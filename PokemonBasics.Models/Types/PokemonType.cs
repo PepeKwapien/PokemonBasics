@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace Models.Types
+namespace PokemonBasics.Models.Types
 {
     public class PokemonType : IModel, IHasName
     {

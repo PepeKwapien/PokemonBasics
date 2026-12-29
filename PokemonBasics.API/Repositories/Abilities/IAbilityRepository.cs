@@ -1,6 +1,6 @@
-﻿using Models.Abilities;
+﻿using PokemonBasics.Models.Abilities;
 
-namespace PokemonAPI.Repositories
+namespace PokemonBasics.API.Repositories
 {
     public interface IAbilityRepository
     {

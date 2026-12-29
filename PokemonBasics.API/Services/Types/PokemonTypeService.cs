@@ -1,9 +1,9 @@
-﻿using Models.Types;
-using PokemonAPI.DTOs;
-using PokemonAPI.Models;
-using PokemonAPI.Repositories;
+﻿using PokemonBasics.Models.Types;
+using PokemonBasics.API.DTOs;
+using PokemonBasics.API.Models;
+using PokemonBasics.API.Repositories;
 
-namespace PokemonAPI.Services
+namespace PokemonBasics.API.Services
 {
     public class PokemonTypeService : IPokemonTypeService
     {

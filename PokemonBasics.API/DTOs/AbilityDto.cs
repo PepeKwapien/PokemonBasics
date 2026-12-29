@@ -1,6 +1,6 @@
-﻿using Models.Abilities;
+﻿using PokemonBasics.Models.Abilities;
 
-namespace PokemonAPI.DTOs
+namespace PokemonBasics.API.DTOs
 {
     public class AbilityDto
     {

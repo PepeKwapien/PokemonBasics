@@ -1,6 +1,6 @@
-﻿using Models.Types;
+﻿using PokemonBasics.Models.Types;
 
-namespace PokemonAPI.Helpers
+namespace PokemonBasics.API.Helpers
 {
     public class DamageMultiplierHelper
     {

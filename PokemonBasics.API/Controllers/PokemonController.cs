@@ -1,10 +1,10 @@
 using Microsoft.AspNetCore.Mvc;
-using Models.Pokemons;
-using PokemonAPI.DTOs;
-using PokemonAPI.Models;
-using PokemonAPI.Services;
+using PokemonBasics.Models.Pokemons;
+using PokemonBasics.API.DTOs;
+using PokemonBasics.API.Models;
+using PokemonBasics.API.Services;
 
-namespace PokemonAPI.Controllers
+namespace PokemonBasics.API.Controllers
 {
     [ApiController]
     [Route("pokemon")]

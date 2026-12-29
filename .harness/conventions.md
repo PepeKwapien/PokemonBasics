@@ -5,7 +5,8 @@ How code is written here, and the decisions already made. When in doubt, copy th
 ## General
 
 - **Stay in scope.** What the contract needs, plus its tests and docs. No drive-by refactors, renames or reformatting.
-- Namespaces are block-scoped (`namespace X { }`). They usually stop at the area, not the full folder path: `Repositories/Pokemons/PokemonRepository.cs` is in `PokemonAPI.Repositories`. Copy the neighbors.
+- A project is named `PokemonBasics.<Name>`: folder, `.csproj`, assembly and the start of its namespaces.
+- Namespaces are block-scoped (`namespace X { }`). They usually stop at the area, not the full folder path: `Repositories/Pokemons/PokemonRepository.cs` is in `PokemonBasics.API.Repositories`. Copy the neighbors.
 - One public class per file; an interface has its own file (`IPokemonService.cs`).
 - Dependencies come through the constructor into `private readonly _camelCase` fields, against interfaces.
 - Nullable reference types are on, and the build already has many warnings: **new code adds none**. Give new properties a default (`= ""`, `= new()`) or make them nullable.
@@ -32,7 +33,7 @@ How code is written here, and the decisions already made. When in doubt, copy th
 - One migration per contract, with a descriptive name, created as in [map.md](map.md#migrations). Read its `Up` and `Down`. Never edit one that is already on `main`.
 - A crawl fills the tables again, so the report says when a change needs a new crawl.
 
-## PokemonAPI
+## API
 
 - Controller → service → repository. The controller validates and picks the status code, the service holds the logic, only the repository uses the db context. `PokemonController.GetGeneralInformation` with its services is the reference.
 - Return DTOs built by a static `From...` method (`PokemonSearchItemDto.FromPokemon`), never entities. `random` is an old exception.
@@ -44,7 +45,7 @@ How code is written here, and the decisions already made. When in doubt, copy th
 
 ## Tests (MSTest + Moq)
 
-- `Tests/<Project>/<Folder>/<Class>.Tests.cs`, class `<Class>Tests`, `[TestInitialize]` for shared data, Arrange / Act / Assert comments.
+- `PokemonBasics.Tests/<Project>/<Folder>/<Class>.Tests.cs`, class `<Class>Tests`, `[TestInitialize]` for shared data, Arrange / Act / Assert comments.
 - Names say the behavior, optionally after the method: `MapsCorrectlyOverWorldEffect`, `FindPokemonByName_ThrowsIf...`.
 - Mock the context with `PokemonDbSetHelper.SetUpDbSetMock(list)`; English names with `SingleEnglishNameHelper.Generate`.
 - A mocked `DbSet` runs in memory, so it doesn't prove that a query translates to SQL. Say so in the report when a query is new.

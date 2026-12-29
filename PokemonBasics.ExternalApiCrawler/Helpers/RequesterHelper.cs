@@ -1,11 +1,11 @@
-﻿using ExternalApiCrawler.DTOs;
-using ExternalApiCrawler.Options;
-using Logger;
+﻿using PokemonBasics.ExternalApiCrawler.DTOs;
+using PokemonBasics.ExternalApiCrawler.Options;
+using PokemonBasics.Logger;
 using Microsoft.EntityFrameworkCore.Metadata;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
 
-namespace ExternalApiCrawler.Helpers
+namespace PokemonBasics.ExternalApiCrawler.Helpers
 {
     public class RequesterHelper
     {

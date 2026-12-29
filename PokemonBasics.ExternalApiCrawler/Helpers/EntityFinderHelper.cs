@@ -1,13 +1,13 @@
-﻿using ExternalApiCrawler.DTOs;
-using Logger;
+﻿using PokemonBasics.ExternalApiCrawler.DTOs;
+using PokemonBasics.Logger;
 using Microsoft.EntityFrameworkCore;
-using Models;
-using Models.Games;
-using Models.Pokemons;
-using Models.Types;
+using PokemonBasics.Models;
+using PokemonBasics.Models.Games;
+using PokemonBasics.Models.Pokemons;
+using PokemonBasics.Models.Types;
 using System.Collections.Generic;
 
-namespace ExternalApiCrawler.Helpers
+namespace PokemonBasics.ExternalApiCrawler.Helpers
 {
     public class EntityFinderHelper
     {

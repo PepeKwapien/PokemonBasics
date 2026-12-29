@@ -1,13 +1,13 @@
-﻿using DataAccess;
-using ExternalApiCrawler.DTOs;
-using ExternalApiCrawler.Helpers;
-using Logger;
+﻿using PokemonBasics.DataAccess;
+using PokemonBasics.ExternalApiCrawler.DTOs;
+using PokemonBasics.ExternalApiCrawler.Helpers;
+using PokemonBasics.Logger;
 using Microsoft.EntityFrameworkCore;
-using Models.Moves;
-using Models.Pokemons;
-using Models.Types;
+using PokemonBasics.Models.Moves;
+using PokemonBasics.Models.Pokemons;
+using PokemonBasics.Models.Types;
 
-namespace ExternalApiCrawler.Mappers
+namespace PokemonBasics.ExternalApiCrawler.Mappers
 {
     public class EvolutionMapper : Mapper<Evolution>
     {

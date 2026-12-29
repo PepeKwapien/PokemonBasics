@@ -1,4 +1,4 @@
-﻿namespace Models.Enums
+﻿namespace PokemonBasics.Models.Enums
 {
     public enum Regions
     {

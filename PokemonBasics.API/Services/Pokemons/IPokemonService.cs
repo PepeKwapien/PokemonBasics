@@ -1,7 +1,7 @@
-﻿using Models.Pokemons;
-using PokemonAPI.DTOs;
+﻿using PokemonBasics.Models.Pokemons;
+using PokemonBasics.API.DTOs;
 
-namespace PokemonAPI.Services
+namespace PokemonBasics.API.Services
 {
     public interface IPokemonService
     {

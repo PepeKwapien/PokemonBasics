@@ -1,7 +1,7 @@
-﻿using Models.Generations;
+﻿using PokemonBasics.Models.Generations;
 using System.ComponentModel.DataAnnotations;
 
-namespace Models.Pokeballs
+namespace PokemonBasics.Models.Pokeballs
 {
     public class Pokeball : IModel, IHasName, IHasSprite
     {

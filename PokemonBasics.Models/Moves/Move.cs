@@ -1,9 +1,9 @@
-﻿using Models.Generations;
-using Models.Types;
+﻿using PokemonBasics.Models.Generations;
+using PokemonBasics.Models.Types;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace Models.Moves
+namespace PokemonBasics.Models.Moves
 {
     public class Move : IModel, IHasName
     {

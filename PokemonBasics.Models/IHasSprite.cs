@@ -1,4 +1,4 @@
-﻿namespace Models
+﻿namespace PokemonBasics.Models
 {
     public interface IHasSprite
     {

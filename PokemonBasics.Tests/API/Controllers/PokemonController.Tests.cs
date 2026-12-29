@@ -1,17 +1,17 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using Models.Pokedexes;
-using Models.Pokemons;
-using Models.Types;
+using PokemonBasics.Models.Pokedexes;
+using PokemonBasics.Models.Pokemons;
+using PokemonBasics.Models.Types;
 using Moq;
-using PokemonAPI.Controllers;
-using PokemonAPI.DTOs;
-using PokemonAPI.Models;
-using PokemonAPI.Services;
+using PokemonBasics.API.Controllers;
+using PokemonBasics.API.DTOs;
+using PokemonBasics.API.Models;
+using PokemonBasics.API.Services;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Tests.PokemonAPI.Controllers
+namespace PokemonBasics.Tests.API.Controllers
 {
     [TestClass]
     public class PokemonControllerTests

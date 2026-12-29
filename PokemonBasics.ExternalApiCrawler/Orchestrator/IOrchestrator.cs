@@ -1,4 +1,4 @@
-﻿namespace ExternalApiCrawler
+﻿namespace PokemonBasics.ExternalApiCrawler
 {
     public interface IOrchestrator
     {

@@ -1,9 +1,9 @@
-﻿using Models.Games;
-using Models.Pokemons;
+﻿using PokemonBasics.Models.Games;
+using PokemonBasics.Models.Pokemons;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace Models.Moves
+namespace PokemonBasics.Models.Moves
 {
     public class PokemonMove : IModel
     {

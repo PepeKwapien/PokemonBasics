@@ -1,12 +1,12 @@
-﻿using DataAccess;
-using ExternalApiCrawler.DTOs;
-using ExternalApiCrawler.Helpers;
-using Logger;
-using Models.Games;
-using Models.Moves;
-using Models.Pokemons;
+﻿using PokemonBasics.DataAccess;
+using PokemonBasics.ExternalApiCrawler.DTOs;
+using PokemonBasics.ExternalApiCrawler.Helpers;
+using PokemonBasics.Logger;
+using PokemonBasics.Models.Games;
+using PokemonBasics.Models.Moves;
+using PokemonBasics.Models.Pokemons;
 
-namespace ExternalApiCrawler.Mappers
+namespace PokemonBasics.ExternalApiCrawler.Mappers
 {
     public class PokemonMoveMapper : Mapper<PokemonMove>
     {

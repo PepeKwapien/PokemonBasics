@@ -1,9 +1,9 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Models.Pokemons;
+using PokemonBasics.Models.Pokemons;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace Models.Abilities
+namespace PokemonBasics.Models.Abilities
 {
     public class PokemonAbility : IModel
     {

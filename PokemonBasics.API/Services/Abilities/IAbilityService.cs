@@ -1,6 +1,6 @@
-﻿using PokemonAPI.DTOs;
+﻿using PokemonBasics.API.DTOs;
 
-namespace PokemonAPI.Services
+namespace PokemonBasics.API.Services
 {
     public interface IAbilityService
     {

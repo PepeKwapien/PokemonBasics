@@ -1,8 +1,8 @@
-﻿using Models.Types;
-using PokemonAPI.DTOs;
-using PokemonAPI.Helpers;
+﻿using PokemonBasics.Models.Types;
+using PokemonBasics.API.DTOs;
+using PokemonBasics.API.Helpers;
 
-namespace PokemonAPI.Models
+namespace PokemonBasics.API.Models
 {
     public class PokemonTypeCharacteristics
     {

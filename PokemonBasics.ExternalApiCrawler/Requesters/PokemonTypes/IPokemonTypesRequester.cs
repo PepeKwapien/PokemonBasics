@@ -1,6 +1,6 @@
-﻿using ExternalApiCrawler.DTOs;
+﻿using PokemonBasics.ExternalApiCrawler.DTOs;
 
-namespace ExternalApiCrawler.Requesters
+namespace PokemonBasics.ExternalApiCrawler.Requesters
 {
     public interface IPokemonTypesRequester : IRequester<PokemonTypeDto>
     {

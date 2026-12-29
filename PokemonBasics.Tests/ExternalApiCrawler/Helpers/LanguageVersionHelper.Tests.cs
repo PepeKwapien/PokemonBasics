@@ -1,8 +1,8 @@
-﻿using ExternalApiCrawler.DTOs;
-using ExternalApiCrawler.Helpers;
+﻿using PokemonBasics.ExternalApiCrawler.DTOs;
+using PokemonBasics.ExternalApiCrawler.Helpers;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
-namespace Tests.ExternalApiCrawler.Helpers
+namespace PokemonBasics.Tests.ExternalApiCrawler.Helpers
 {
     [TestClass]
     public class LanguageVersionHelperTests

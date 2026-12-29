@@ -1,6 +1,6 @@
-﻿using ExternalApiCrawler.DTOs;
+﻿using PokemonBasics.ExternalApiCrawler.DTOs;
 
-namespace Tests.TestHelpers
+namespace PokemonBasics.Tests.TestHelpers
 {
     public class SingleEnglishNameHelper
     {

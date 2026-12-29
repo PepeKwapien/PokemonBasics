@@ -1,21 +1,21 @@
-﻿using DataAccess;
-using ExternalApiCrawler.DTOs;
-using ExternalApiCrawler.Helpers;
+﻿using PokemonBasics.DataAccess;
+using PokemonBasics.ExternalApiCrawler.DTOs;
+using PokemonBasics.ExternalApiCrawler.Helpers;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using Models.Enums;
-using Models.Games;
-using Models.Generations;
-using Models.Pokemons;
-using Models.Types;
+using PokemonBasics.Models.Enums;
+using PokemonBasics.Models.Games;
+using PokemonBasics.Models.Generations;
+using PokemonBasics.Models.Pokemons;
+using PokemonBasics.Models.Types;
 using Moq;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
-using Tests.TestHelpers;
+using PokemonBasics.Tests.TestHelpers;
 
-namespace Tests.ExternalApiCrawler.Helpers
+namespace PokemonBasics.Tests.ExternalApiCrawler.Helpers
 {
     [TestClass]
     public class EntityFinderHelperTests

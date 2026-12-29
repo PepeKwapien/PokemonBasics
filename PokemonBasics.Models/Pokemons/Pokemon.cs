@@ -1,12 +1,12 @@
-﻿using Models.Abilities;
-using Models.Moves;
-using Models.Types;
+﻿using PokemonBasics.Models.Abilities;
+using PokemonBasics.Models.Moves;
+using PokemonBasics.Models.Types;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using Models.Generations;
-using Models.Pokedexes;
+using PokemonBasics.Models.Generations;
+using PokemonBasics.Models.Pokedexes;
 
-namespace Models.Pokemons
+namespace PokemonBasics.Models.Pokemons
 {
     public class Pokemon : IModel, IHasName, IHasSprite
     {

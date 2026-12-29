@@ -1,9 +1,9 @@
-﻿using ExternalApiCrawler.Helpers;
+﻿using PokemonBasics.ExternalApiCrawler.Helpers;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using Models.Enums;
+using PokemonBasics.Models.Enums;
 using System;
 
-namespace Tests.ExternalApiCrawler.Helpers
+namespace PokemonBasics.Tests.ExternalApiCrawler.Helpers
 {
     [TestClass]
     public class EnumHelperTests

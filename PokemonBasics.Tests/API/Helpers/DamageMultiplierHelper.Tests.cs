@@ -1,8 +1,8 @@
 ﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
-using Models.Types;
-using PokemonAPI.Helpers;
+using PokemonBasics.Models.Types;
+using PokemonBasics.API.Helpers;
 
-namespace Tests.PokemonAPI.Helpers
+namespace PokemonBasics.Tests.API.Helpers
 {
     [TestClass]
     public class DamageMultiplierHelperTests

@@ -1,12 +1,12 @@
 ﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
-using Models.Abilities;
+using PokemonBasics.Models.Abilities;
 using Moq;
-using PokemonAPI.Repositories;
-using PokemonAPI.Services;
+using PokemonBasics.API.Repositories;
+using PokemonBasics.API.Services;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Tests.PokemonAPI.Services
+namespace PokemonBasics.Tests.API.Services
 {
     [TestClass]
     public class AbilityServiceTests

@@ -1,11 +1,11 @@
-﻿using Models.Enums;
-using Models.Generations;
-using Models.Pokeballs;
-using Models.Pokedexes;
+﻿using PokemonBasics.Models.Enums;
+using PokemonBasics.Models.Generations;
+using PokemonBasics.Models.Pokeballs;
+using PokemonBasics.Models.Pokedexes;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace Models.Games
+namespace PokemonBasics.Models.Games
 {
     public class Game : IModel, IHasName
     {

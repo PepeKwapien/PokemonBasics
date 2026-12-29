@@ -1,4 +1,4 @@
-﻿namespace ExternalApiCrawler.Mappers
+﻿namespace PokemonBasics.ExternalApiCrawler.Mappers
 {
     public interface IChainLink
     {

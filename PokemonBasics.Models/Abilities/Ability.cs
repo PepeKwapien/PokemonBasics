@@ -1,8 +1,8 @@
-﻿using Models.Generations;
+﻿using PokemonBasics.Models.Generations;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace Models.Abilities
+namespace PokemonBasics.Models.Abilities
 {
     public class Ability : IModel, IHasName
     {

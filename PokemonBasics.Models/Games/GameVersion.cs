@@ -1,7 +1,7 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace Models.Games
+namespace PokemonBasics.Models.Games
 {
     public class GameVersion : IModel, IHasName
     {

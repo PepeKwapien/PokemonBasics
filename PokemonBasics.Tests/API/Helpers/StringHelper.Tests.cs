@@ -1,7 +1,7 @@
 ﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PokemonAPI.Helpers;
+using PokemonBasics.API.Helpers;
 
-namespace Tests.PokemonAPI.Helpers
+namespace PokemonBasics.Tests.API.Helpers
 {
     [TestClass]
     public class StringHelperTests

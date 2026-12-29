@@ -1,10 +1,10 @@
 ﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
-using Models.Types;
-using PokemonAPI.Models;
+using PokemonBasics.Models.Types;
+using PokemonBasics.API.Models;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Tests.PokemonAPI.Models
+namespace PokemonBasics.Tests.API.Models
 {
     [TestClass]
     public class PokemonTypeCharacteristicsTests

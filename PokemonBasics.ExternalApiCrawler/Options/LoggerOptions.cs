@@ -1,6 +1,6 @@
-﻿using Logger;
+﻿using PokemonBasics.Logger;
 
-namespace ExternalApiCrawler.Options
+namespace PokemonBasics.ExternalApiCrawler.Options
 {
     public class LoggerOptions
     {

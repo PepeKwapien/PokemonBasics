@@ -3,7 +3,7 @@ using Moq;
 using System.Collections.Generic;
 using System.Linq;
 
-namespace Tests.TestHelpers
+namespace PokemonBasics.Tests.TestHelpers
 {
     internal class PokemonDbSetHelper
     {

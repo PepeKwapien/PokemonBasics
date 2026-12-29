@@ -1,7 +1,7 @@
-﻿using ExternalApiCrawler.DTOs;
+﻿using PokemonBasics.ExternalApiCrawler.DTOs;
 using System.Globalization;
 
-namespace ExternalApiCrawler.Helpers
+namespace PokemonBasics.ExternalApiCrawler.Helpers
 {
     public class StringHelper
     {

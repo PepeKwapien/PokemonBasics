@@ -1,6 +1,6 @@
-﻿using PokemonAPI.Models;
+﻿using PokemonBasics.API.Models;
 
-namespace PokemonAPI.Services
+namespace PokemonBasics.API.Services
 {
     public interface IPokemonTypeService
     {

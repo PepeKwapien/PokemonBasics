@@ -1,15 +1,15 @@
 ﻿
-using DataAccess;
-using ExternalApiCrawler.Helpers;
-using ExternalApiCrawler.Options;
-using Logger;
+using PokemonBasics.DataAccess;
+using PokemonBasics.ExternalApiCrawler.Helpers;
+using PokemonBasics.ExternalApiCrawler.Options;
+using PokemonBasics.Logger;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
-using Models;
-using Models.Pokeballs;
-using Models.Pokemons;
+using PokemonBasics.Models;
+using PokemonBasics.Models.Pokeballs;
+using PokemonBasics.Models.Pokemons;
 
-namespace ExternalApiCrawler.ImageManagerNS
+namespace PokemonBasics.ExternalApiCrawler.ImageManagerNS
 {
     public class ImageManager : IImageManager
     {

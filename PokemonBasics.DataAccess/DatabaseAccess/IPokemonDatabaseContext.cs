@@ -1,14 +1,14 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Models.Abilities;
-using Models.Games;
-using Models.Generations;
-using Models.Moves;
-using Models.Pokeballs;
-using Models.Pokedexes;
-using Models.Pokemons;
-using Models.Types;
+using PokemonBasics.Models.Abilities;
+using PokemonBasics.Models.Games;
+using PokemonBasics.Models.Generations;
+using PokemonBasics.Models.Moves;
+using PokemonBasics.Models.Pokeballs;
+using PokemonBasics.Models.Pokedexes;
+using PokemonBasics.Models.Pokemons;
+using PokemonBasics.Models.Types;
 
-namespace DataAccess
+namespace PokemonBasics.DataAccess
 {
     public interface IPokemonDatabaseContext
     {

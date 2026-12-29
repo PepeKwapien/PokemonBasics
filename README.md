@@ -14,12 +14,12 @@ I wanted to create my own API which would store all of the necessary data and se
 
 Each project had a different purpose and they were split based on their responsibilities
 
-- <b>Models</b>: Classes representing tables in my database marked with interface IModel
-- <b>Data Access</b>: Contains DbContext for EntityFramework Core. Maintains history of migrations. Used to keep database schema in sync with my code
-- <b>Logger</b>: My own logging class (wanted to try it)
-- <b>Tests</b>: Tests for <b>ExternalApiCrawler</b> and <b>PokemonAPI</b> project
-- <b>ExternalApiCrawler</b>: will be covered in a [seperate section](#external-api-crawler)
-- <b>PokemonAPI</b>: API serving fetched and stored data in a desired manner for my other projects e.g. [PokeWaekness](https://github.com/PepeKwapien/PokeWeakness)
+- <b>PokemonBasics.Models</b>: Classes representing tables in my database marked with interface IModel
+- <b>PokemonBasics.DataAccess</b>: Contains DbContext for EntityFramework Core. Maintains history of migrations. Used to keep database schema in sync with my code
+- <b>PokemonBasics.Logger</b>: My own logging class (wanted to try it)
+- <b>PokemonBasics.Tests</b>: Tests for <b>ExternalApiCrawler</b> and <b>API</b> projects
+- <b>PokemonBasics.ExternalApiCrawler</b>: will be covered in a [seperate section](#external-api-crawler)
+- <b>PokemonBasics.API</b>: API serving fetched and stored data in a desired manner for my other projects e.g. [PokeWaekness](https://github.com/PepeKwapien/PokeWeakness)
 
 ## External API Crawler
 
@@ -42,7 +42,7 @@ In its peak this process can take up to 2GB of your memory
 After the program.cs stops being executed the database is filled with objects related to pokemons
 
 
-## PokemonAPI
+## API
 
 It's a simple API that I develop when I need it for side projects or learning.
 

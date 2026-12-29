@@ -1,15 +1,15 @@
-﻿using ExternalApiCrawler.Requesters;
-using ExternalApiCrawler.Options;
+﻿using PokemonBasics.ExternalApiCrawler.Requesters;
+using PokemonBasics.ExternalApiCrawler.Options;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
-using ExternalApiCrawler.Mappers;
-using DataAccess;
+using PokemonBasics.ExternalApiCrawler.Mappers;
+using PokemonBasics.DataAccess;
 using Microsoft.EntityFrameworkCore;
-using Logger;
-using ExternalApiCrawler.ImageManagerNS;
+using PokemonBasics.Logger;
+using PokemonBasics.ExternalApiCrawler.ImageManagerNS;
 
-namespace ExternalApiCrawler
+namespace PokemonBasics.ExternalApiCrawler
 {
     internal class Program
     {

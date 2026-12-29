@@ -1,6 +1,6 @@
-﻿using Models.Types;
+﻿using PokemonBasics.Models.Types;
 
-namespace PokemonAPI.DTOs
+namespace PokemonBasics.API.DTOs
 {
     public class PokemonTypeDto
     {

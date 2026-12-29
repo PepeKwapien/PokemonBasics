@@ -1,6 +1,6 @@
-﻿using Models.Pokemons;
+﻿using PokemonBasics.Models.Pokemons;
 
-namespace PokemonAPI.DTOs
+namespace PokemonBasics.API.DTOs
 {
     public class PokemonSearchItemDto
     {

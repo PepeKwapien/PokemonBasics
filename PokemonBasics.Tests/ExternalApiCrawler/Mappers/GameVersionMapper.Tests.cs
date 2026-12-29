@@ -1,16 +1,16 @@
-﻿using DataAccess;
-using ExternalApiCrawler.DTOs;
-using ExternalApiCrawler.Mappers;
-using Logger;
+﻿using PokemonBasics.DataAccess;
+using PokemonBasics.ExternalApiCrawler.DTOs;
+using PokemonBasics.ExternalApiCrawler.Mappers;
+using PokemonBasics.Logger;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using Models.Games;
-using Models.Generations;
+using PokemonBasics.Models.Games;
+using PokemonBasics.Models.Generations;
 using Moq;
 using System;
 using System.Collections.Generic;
-using Tests.TestHelpers;
+using PokemonBasics.Tests.TestHelpers;
 
-namespace Tests.ExternalApiCrawler.Mappers
+namespace PokemonBasics.Tests.ExternalApiCrawler.Mappers
 {
     [TestClass]
     public class GameVersionMapperTests
@@ -68,7 +68,7 @@ namespace Tests.ExternalApiCrawler.Mappers
                     Name = "Version Group",
                     PrettyName = "First One & Second Two",
                     GenerationId = Guid.NewGuid(),
-                    Generation = new Models.Generations.Generation(),
+                    Generation = new PokemonBasics.Models.Generations.Generation(),
                 },
             };
 

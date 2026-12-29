@@ -1,15 +1,15 @@
-﻿using DataAccess;
+﻿using PokemonBasics.DataAccess;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using Models.Types;
+using PokemonBasics.Models.Types;
 using Moq;
-using PokemonAPI.DTOs;
-using PokemonAPI.Models;
-using PokemonAPI.Repositories;
-using PokemonAPI.Services;
+using PokemonBasics.API.DTOs;
+using PokemonBasics.API.Models;
+using PokemonBasics.API.Repositories;
+using PokemonBasics.API.Services;
 using System.Collections.Generic;
-using Tests.TestHelpers;
+using PokemonBasics.Tests.TestHelpers;
 
-namespace Tests.PokemonAPI.Services
+namespace PokemonBasics.Tests.API.Services
 {
     [TestClass]
     public class PokemonTypeServiceTests

@@ -1,6 +1,6 @@
-﻿using PokemonAPI.DTOs;
+﻿using PokemonBasics.API.DTOs;
 
-namespace PokemonAPI.Models
+namespace PokemonBasics.API.Models
 {
     public class PokemonDefensiveCharacteristics
     {

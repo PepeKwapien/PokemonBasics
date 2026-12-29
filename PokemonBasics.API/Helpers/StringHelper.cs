@@ -1,6 +1,6 @@
 ﻿using Microsoft.Extensions.Hosting;
 
-namespace PokemonAPI.Helpers
+namespace PokemonBasics.API.Helpers
 {
     public class StringHelper
     {

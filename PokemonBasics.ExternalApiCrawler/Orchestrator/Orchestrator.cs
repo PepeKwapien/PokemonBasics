@@ -1,10 +1,10 @@
-﻿using DataAccess;
-using ExternalApiCrawler.DTOs;
-using ExternalApiCrawler.Mappers;
-using ExternalApiCrawler.Requesters;
-using Logger;
+﻿using PokemonBasics.DataAccess;
+using PokemonBasics.ExternalApiCrawler.DTOs;
+using PokemonBasics.ExternalApiCrawler.Mappers;
+using PokemonBasics.ExternalApiCrawler.Requesters;
+using PokemonBasics.Logger;
 
-namespace ExternalApiCrawler
+namespace PokemonBasics.ExternalApiCrawler
 {
     public class Orchestrator : IOrchestrator
     {

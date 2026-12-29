@@ -1,6 +1,6 @@
-﻿using Logger;
+﻿using PokemonBasics.Logger;
 
-namespace ExternalApiCrawler.Helpers
+namespace PokemonBasics.ExternalApiCrawler.Helpers
 {
     public class EnumHelper
     {

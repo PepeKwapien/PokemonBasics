@@ -1,12 +1,12 @@
-﻿using Models.Abilities;
-using Models.Enums;
-using Models.Games;
-using Models.Moves;
-using Models.Pokeballs;
-using Models.Pokemons;
+﻿using PokemonBasics.Models.Abilities;
+using PokemonBasics.Models.Enums;
+using PokemonBasics.Models.Games;
+using PokemonBasics.Models.Moves;
+using PokemonBasics.Models.Pokeballs;
+using PokemonBasics.Models.Pokemons;
 using System.ComponentModel.DataAnnotations;
 
-namespace Models.Generations
+namespace PokemonBasics.Models.Generations
 {
     public class Generation : IModel, IHasName
     {

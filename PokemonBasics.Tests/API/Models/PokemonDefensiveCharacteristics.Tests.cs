@@ -1,9 +1,9 @@
 ﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
-using PokemonAPI.DTOs;
-using PokemonAPI.Models;
+using PokemonBasics.API.DTOs;
+using PokemonBasics.API.Models;
 using System.Collections.Generic;
 
-namespace Tests.PokemonAPI.Models
+namespace PokemonBasics.Tests.API.Models
 {
     [TestClass]
     public class PokemonDefensiveCharacteristicsTests

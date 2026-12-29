@@ -1,7 +1,7 @@
-﻿using DataAccess;
-using Models;
+﻿using PokemonBasics.DataAccess;
+using PokemonBasics.Models;
 
-namespace ExternalApiCrawler.Mappers
+namespace PokemonBasics.ExternalApiCrawler.Mappers
 {
     public abstract class Mapper<T> : IChainLink where T : class, IModel
     {

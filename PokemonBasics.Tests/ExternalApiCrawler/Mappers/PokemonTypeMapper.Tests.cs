@@ -1,15 +1,15 @@
-﻿using DataAccess;
-using Logger;
+﻿using PokemonBasics.DataAccess;
+using PokemonBasics.Logger;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
-using ExternalApiCrawler.Mappers;
+using PokemonBasics.ExternalApiCrawler.Mappers;
 using System.Collections.Generic;
-using ExternalApiCrawler.DTOs;
-using Models.Types;
-using ExternalApiCrawler.Helpers;
-using Tests.TestHelpers;
+using PokemonBasics.ExternalApiCrawler.DTOs;
+using PokemonBasics.Models.Types;
+using PokemonBasics.ExternalApiCrawler.Helpers;
+using PokemonBasics.Tests.TestHelpers;
 
-namespace Tests.ExternalApiCrawler.Mappers
+namespace PokemonBasics.Tests.ExternalApiCrawler.Mappers
 {
     [TestClass]
     public class PokemonTypeMapperTests

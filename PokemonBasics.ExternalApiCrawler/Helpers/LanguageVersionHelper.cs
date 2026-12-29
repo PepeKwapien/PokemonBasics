@@ -1,6 +1,6 @@
-﻿using ExternalApiCrawler.DTOs;
+﻿using PokemonBasics.ExternalApiCrawler.DTOs;
 
-namespace ExternalApiCrawler.Helpers
+namespace PokemonBasics.ExternalApiCrawler.Helpers
 {
     public class LanguageVersionHelper
     {

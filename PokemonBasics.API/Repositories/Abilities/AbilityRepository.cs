@@ -1,8 +1,8 @@
-﻿using DataAccess;
+﻿using PokemonBasics.DataAccess;
 using Microsoft.EntityFrameworkCore;
-using Models.Abilities;
+using PokemonBasics.Models.Abilities;
 
-namespace PokemonAPI.Repositories
+namespace PokemonBasics.API.Repositories
 {
     public class AbilityRepository : IAbilityRepository
     {

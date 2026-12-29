@@ -1,11 +1,11 @@
-﻿using DataAccess;
-using ExternalApiCrawler.DTOs;
-using ExternalApiCrawler.Helpers;
-using Logger;
-using Models.Enums;
-using Models.Generations;
+﻿using PokemonBasics.DataAccess;
+using PokemonBasics.ExternalApiCrawler.DTOs;
+using PokemonBasics.ExternalApiCrawler.Helpers;
+using PokemonBasics.Logger;
+using PokemonBasics.Models.Enums;
+using PokemonBasics.Models.Generations;
 
-namespace ExternalApiCrawler.Mappers
+namespace PokemonBasics.ExternalApiCrawler.Mappers
 {
     public class GenerationMapper : Mapper<Generation>
     {

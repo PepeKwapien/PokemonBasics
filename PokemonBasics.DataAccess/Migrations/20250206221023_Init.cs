@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
-namespace DataAccess.Migrations
+namespace PokemonBasics.DataAccess.Migrations
 {
     /// <inheritdoc />
     public partial class Init : Migration

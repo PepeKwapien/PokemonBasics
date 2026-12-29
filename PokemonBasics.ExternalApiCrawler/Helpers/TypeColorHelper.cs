@@ -1,4 +1,4 @@
-﻿namespace ExternalApiCrawler.Helpers
+﻿namespace PokemonBasics.ExternalApiCrawler.Helpers
 {
     public class TypeColorHelper
     {

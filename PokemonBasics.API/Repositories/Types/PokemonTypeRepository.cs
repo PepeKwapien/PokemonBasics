@@ -1,8 +1,8 @@
-﻿using DataAccess;
+﻿using PokemonBasics.DataAccess;
 using Microsoft.EntityFrameworkCore;
-using Models.Types;
+using PokemonBasics.Models.Types;
 
-namespace PokemonAPI.Repositories
+namespace PokemonBasics.API.Repositories
 {
     public class PokemonTypeRepository : IPokemonTypeRepository
     {

@@ -1,11 +1,11 @@
-﻿using DataAccess;
-using ExternalApiCrawler.DTOs;
-using ExternalApiCrawler.Helpers;
-using Logger;
-using Models.Enums;
-using Models.Pokedexes;
+﻿using PokemonBasics.DataAccess;
+using PokemonBasics.ExternalApiCrawler.DTOs;
+using PokemonBasics.ExternalApiCrawler.Helpers;
+using PokemonBasics.Logger;
+using PokemonBasics.Models.Enums;
+using PokemonBasics.Models.Pokedexes;
 
-namespace ExternalApiCrawler.Mappers
+namespace PokemonBasics.ExternalApiCrawler.Mappers
 {
     public class PokedexMapper : Mapper<Pokedex>
     {

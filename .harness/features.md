@@ -11,7 +11,7 @@ What exists and how it behaves, and the index of contracts. Update it in every c
 ## Done
 
 ### Database from PokeAPI
-The crawler fills all tables listed in [map.md](map.md#database-tables) from PokeAPI. Rules: [crawler.md](crawler.md). Tests: `Tests/ExternalApiCrawler` (every mapper, most helpers).
+The crawler fills all tables listed in [map.md](map.md#database-tables) from PokeAPI. Rules: [crawler.md](crawler.md). Tests: `PokemonBasics.Tests/ExternalApiCrawler` (every mapper, most helpers).
 
 ### Search by name (`GET /pokemon/search/{pokemonName}`)
 - Returns every Pokemon whose name contains the text, or is within an edit distance of 2 of it (`LevenshteinDistance < 3`). Ignores case.

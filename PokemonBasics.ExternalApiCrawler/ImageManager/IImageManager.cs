@@ -1,5 +1,5 @@
 ﻿
-namespace ExternalApiCrawler.ImageManagerNS
+namespace PokemonBasics.ExternalApiCrawler.ImageManagerNS
 {
     public interface IImageManager
     {

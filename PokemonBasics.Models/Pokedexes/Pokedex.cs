@@ -1,8 +1,8 @@
-﻿using Models.Enums;
-using Models.Games;
+﻿using PokemonBasics.Models.Enums;
+using PokemonBasics.Models.Games;
 using System.ComponentModel.DataAnnotations;
 
-namespace Models.Pokedexes
+namespace PokemonBasics.Models.Pokedexes
 {
     public class Pokedex : IModel, IHasName
     {

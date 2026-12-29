@@ -3,24 +3,26 @@
 Where things live, how they talk to each other, and how to run them. Update it when a change adds a project, endpoint, table, config key or dependency.
 
 ```
-PokeAPI ──HTTP──► ExternalApiCrawler ──EF Core──► database ◄──EF Core── PokemonAPI ◄──REST── PokeWeakness
-                  (console, on demand)           (Postgres)            (ASP.NET Core)
+PokeAPI ──HTTP──► ExternalApiCrawler ──EF Core──► database ◄──EF Core── API ◄──REST── PokeWeakness
+                  (console, on demand)           (Postgres)       (ASP.NET Core)
 ```
 
-All projects target .NET 10. The solution is `PokemonBasics.sln` in the root (`Models/PokemonBasics.sln` is a stale copy with one project; don't use it).
+All projects target .NET 10. The solution is `PokemonBasics.sln` in the root (`PokemonBasics.Models/PokemonBasics.sln` is a stale copy with one project; don't use it).
 
 ## Projects
 
+Projects, their folders and assemblies are named `PokemonBasics.<Name>`. The harness uses the short name in prose. Namespaces start with the project name (`PokemonBasics.Models.Pokemons`, `PokemonBasics.API.Services`).
+
 | Project | What it is | References |
 | --- | --- | --- |
-| `Models` | Entities of the database, one class per table, grouped by area | none |
-| `DataAccess` | The db context (`IPokemonDatabaseContext`, `PokemonDatabaseContext`) and the migrations | Models |
-| `ExternalApiCrawler` | Console app: crawls PokeAPI and maps its resources into the database. Details: [crawler.md](crawler.md) | DataAccess, Logger, Models |
-| `Logger` | Small custom file logger behind `ILogger`; can be replaced by a real one. Used by the crawler only | none |
-| `PokemonAPI` | REST API serving the data | DataAccess, Models |
-| `Tests` | MSTest + Moq tests for the crawler and the API | all |
+| `PokemonBasics.Models` | Entities of the database, one class per table, grouped by area | none |
+| `PokemonBasics.DataAccess` | The db context (`IPokemonDatabaseContext`, `PokemonDatabaseContext`) and the migrations | Models |
+| `PokemonBasics.ExternalApiCrawler` | Console app: crawls PokeAPI and maps its resources into the database. Details: [crawler.md](crawler.md) | DataAccess, Logger, Models |
+| `PokemonBasics.Logger` | Small custom file logger behind `ILogger`; can be replaced by a real one. Used by the crawler only | none |
+| `PokemonBasics.API` | REST API serving the data | DataAccess, Models |
+| `PokemonBasics.Tests` | MSTest + Moq tests for the crawler and the API | all |
 
-## PokemonAPI
+## API
 
 `Controllers/` → `Services/` → `Repositories/` → `IPokemonDatabaseContext`. `DTOs/` and `Models/` hold response shapes, `Helpers/` static helpers. Everything is registered in `Program.cs`. JSON is camelCase (ASP.NET Core default).
 
@@ -52,23 +54,23 @@ One migration exists, `20250206221023_Init`, written for **Postgres**.
 **API**, without touching a real database (Swagger and validation work; endpoints that read data need a filled database):
 
 ```bash
-cd PokemonAPI && ASPNETCORE_ENVIRONMENT=Development ASPNETCORE_URLS=http://localhost:5199 dotnet run --no-launch-profile
+cd PokemonBasics.API && ASPNETCORE_ENVIRONMENT=Development ASPNETCORE_URLS=http://localhost:5199 dotnet run --no-launch-profile
 ```
 
-Start it from the `PokemonAPI` folder: started elsewhere it finds no `appsettings.json` and crashes on the missing CORS policy name. The normal launch profile uses `https://localhost:7237` (what PokeWeakness calls in development) and `http://localhost:5112`.
+Start it from the `PokemonBasics.API` folder: started elsewhere it finds no `appsettings.json` and crashes on the missing CORS policy name. The normal launch profile uses `https://localhost:7237` (what PokeWeakness calls in development) and `http://localhost:5112`.
 
-**Docker:** `PokemonAPI/Dockerfile`, built from the repository root, port 8080. `PokemonAPI/docker-compose.yml` runs the API and Postgres; its connection string, user, password and database are placeholders to fill in locally. PokeWeakness' container reaches the API as `pokemon-api:8080` over the `pokeweakness-network`.
+**Docker:** `PokemonBasics.API/Dockerfile`, built from the repository root, port 8080. `PokemonBasics.API/docker-compose.yml` runs the API and Postgres; its connection string, user, password and database are placeholders to fill in locally. PokeWeakness' container reaches the API as `pokemon-api:8080` over the `pokeweakness-network`.
 
 **Crawler and `dotnet ef database update`: owner only.** Both write to a real database; see the rules in [workflow.md](workflow.md#hard-rules).
 
 ### Migrations
 
-`PokemonAPI` is the startup project. From the repository root (after `dotnet restore` in a fresh clone):
+`PokemonBasics.API` is the startup project. From the repository root (after `dotnet restore` in a fresh clone):
 
 ```bash
-dotnet ef migrations add <Name> --project DataAccess --startup-project PokemonAPI
+dotnet ef migrations add <Name> --project PokemonBasics.DataAccess --startup-project PokemonBasics.API
 ```
 
-Neither this nor the pending-changes check connects to a database. The owner applies a migration with `dotnet ef database update --project DataAccess --startup-project PokemonAPI --connection "<connection string>"`.
+Neither this nor the pending-changes check connects to a database. The owner applies a migration with `dotnet ef database update --project PokemonBasics.DataAccess --startup-project PokemonBasics.API --connection "<connection string>"`.
 
-Inside the `PokemonAPI` folder `dotnet ef` is the version pinned in `.config/dotnet-tools.json` (`dotnet tool restore` installs it); elsewhere it is the globally installed one. Both work.
+Inside the `PokemonBasics.API` folder `dotnet ef` is the version pinned in `.config/dotnet-tools.json` (`dotnet tool restore` installs it); elsewhere it is the globally installed one. Both work.

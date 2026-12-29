@@ -1,10 +1,10 @@
-﻿using ExternalApiCrawler.DTOs;
-using ExternalApiCrawler.Helpers;
-using ExternalApiCrawler.Options;
-using Logger;
+﻿using PokemonBasics.ExternalApiCrawler.DTOs;
+using PokemonBasics.ExternalApiCrawler.Helpers;
+using PokemonBasics.ExternalApiCrawler.Options;
+using PokemonBasics.Logger;
 using Microsoft.Extensions.Options;
 
-namespace ExternalApiCrawler.Requesters
+namespace PokemonBasics.ExternalApiCrawler.Requesters
 {
     public class PokemonAbilitiesRequester : IPokemonAbilitiesRequester
     {

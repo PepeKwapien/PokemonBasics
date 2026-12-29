@@ -10,7 +10,7 @@ Run from the repository root with the Bash tool, one after another (they share b
 | --- | --- | --- |
 | Build | `DOTNET_CLI_UI_LANGUAGE=en dotnet build PokemonBasics.sln -nologo -v q --no-incremental 2>&1 \| tail -n 5` | 0 errors, **no more than 388 warnings** (baseline) |
 | Tests | `DOTNET_CLI_UI_LANGUAGE=en dotnet test PokemonBasics.sln -nologo -v q --no-build 2>&1 \| tail -n 30` | all pass (baseline: 114) |
-| Migrations | `dotnet ef migrations has-pending-model-changes --project DataAccess --startup-project PokemonAPI --no-build` | only when `Models` or `DataAccess` changed: "No changes have been made to the model" |
+| Migrations | `dotnet ef migrations has-pending-model-changes --project PokemonBasics.DataAccess --startup-project PokemonBasics.API --no-build` | only when `Models` or `DataAccess` changed: "No changes have been made to the model" |
 
 - `--no-incremental` matters: an incremental build hides the warnings of projects it skips.
 - To find new warnings, filter the build output by the files you changed.
