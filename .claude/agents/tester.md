@@ -24,7 +24,7 @@ Set the contract's `status: in-testing`.
 - Read every changed file in full, and the callers of anything whose behavior changed.
 
 ### 2. Run every gate
-- All gates in `quality.md`, yourself. Compare with its baselines and the developer's numbers. A failing gate is a FAIL; the known failure listed there is not. A gate you couldn't run is "not run", with the reason.
+- All gates in `quality.md`, yourself. Compare with its baselines and the developer's numbers. A failing gate is a FAIL. A gate you couldn't run is "not run", with the reason.
 
 ### 3. Verify each acceptance criterion
 Met, not met or unverifiable, with evidence:

@@ -31,6 +31,10 @@ They apply to every agent and to the main session.
 
 Status: `draft` → `ready` → `in-development` → `in-review` → `in-testing` → `done`. Also `blocked` (waiting for the owner's answers).
 
+## When a contract isn't needed
+
+Small fixes (one outdated test, a typo, a config value) are done directly when the owner asks. The hard rules, the gates and the harness updates still apply.
+
 ## Steps
 
 ### 1. Contract (owner): `/new-contract <idea>`

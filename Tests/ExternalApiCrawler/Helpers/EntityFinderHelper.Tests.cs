@@ -253,7 +253,7 @@ namespace Tests.ExternalApiCrawler.Helpers
         }
 
         [TestMethod]
-        public void FindPokemonByName_ThrowsIfPokemonDoesNotExist()
+        public void FindPokemonByName_ReturnsNullIfPokemonDoesNotExist()
         {
             // Arrange
             string pokemonName = "dani-devito";
@@ -261,10 +261,10 @@ namespace Tests.ExternalApiCrawler.Helpers
             _databaseContext.Setup(dbc => dbc.Pokemons).Returns(pokemonSet.Object);
 
             // Act
+            var result = EntityFinderHelper.FindPokemonByName(_databaseContext.Object.Pokemons, pokemonName);
 
             // Assert
-            var exception = Assert.ThrowsException<Exception>(() => EntityFinderHelper.FindPokemonByName(_databaseContext.Object.Pokemons, pokemonName));
-            Assert.AreEqual($"Pokemon with name {StringHelper.Normalize(pokemonName)} does not exist in the database", exception.Message);
+            Assert.IsNull(result);
         }
 
         [TestMethod]

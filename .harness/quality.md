@@ -9,13 +9,13 @@ Run from the repository root with the Bash tool, one after another (they share b
 | Gate | Command | Passes when |
 | --- | --- | --- |
 | Build | `DOTNET_CLI_UI_LANGUAGE=en dotnet build PokemonBasics.sln -nologo -v q --no-incremental 2>&1 \| tail -n 5` | 0 errors, **no more than 388 warnings** (baseline) |
-| Tests | `DOTNET_CLI_UI_LANGUAGE=en dotnet test PokemonBasics.sln -nologo -v q --no-build 2>&1 \| tail -n 30` | all pass, except the known failure K1 (baseline: 113 passed, 1 failed) |
+| Tests | `DOTNET_CLI_UI_LANGUAGE=en dotnet test PokemonBasics.sln -nologo -v q --no-build 2>&1 \| tail -n 30` | all pass (baseline: 114) |
 | Migrations | `dotnet ef migrations has-pending-model-changes --project DataAccess --startup-project PokemonAPI --no-build` | only when `Models` or `DataAccess` changed: "No changes have been made to the model" |
 
 - `--no-incremental` matters: an incremental build hides the warnings of projects it skips.
 - To find new warnings, filter the build output by the files you changed.
 - A gate that can't run is reported as **not run** with the reason, never as passed.
-- When a change lowers a baseline or fixes K1, update this file in the same change.
+- When a change alters a baseline, update this file in the same change.
 - When a change touches startup, configuration or an endpoint, also start the API ([map.md](map.md#running)) and call it. Without a database only Swagger and validation answer; say what was not checked.
 
 Baselines measured on 2026-12-29 at commit f2da2a5.
@@ -57,7 +57,6 @@ Not caused by new work. A contract may fix one when it touches that area; then r
 
 | # | Area | Issue |
 | --- | --- | --- |
-| K1 | Tests | `EntityFinderHelperTests.FindPokemonByName_ThrowsIfPokemonDoesNotExist` fails. Commit 940e582 changed the method to return null instead of throwing, and the mappers rely on that; the test still expects the exception. |
 | K5 | Docker | The `Dockerfile` in the root uses .NET 6 images; the projects target .NET 8. Use `PokemonAPI/Dockerfile`. |
 | K6 | Crawler | A crawl isn't atomic: when a mapper fails, the old data is gone and the new data is partial. |
 | K7 | Crawler | `RequesterHelper.Get` doesn't check the HTTP status and doesn't retry, so one error answer fails the crawl or gives a DTO full of nulls. |
