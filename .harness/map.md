@@ -7,7 +7,7 @@ PokeAPI ──HTTP──► ExternalApiCrawler ──EF Core──► database �
                   (console, on demand)           (Postgres)            (ASP.NET Core)
 ```
 
-All projects target .NET 8. The solution is `PokemonBasics.sln` in the root (`Models/PokemonBasics.sln` is a stale copy with one project; don't use it).
+All projects target .NET 10. The solution is `PokemonBasics.sln` in the root (`Models/PokemonBasics.sln` is a stale copy with one project; don't use it).
 
 ## Projects
 

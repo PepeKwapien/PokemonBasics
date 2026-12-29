@@ -1,6 +1,6 @@
 # Pokemon Basics
 
-A relational Pokemon database built by crawling PokeAPI, and a REST API serving it to other projects (PokeWeakness). .NET 8, EF Core, Postgres.
+A relational Pokemon database built by crawling PokeAPI, and a REST API serving it to other projects (PokeWeakness). .NET 10, EF Core, Postgres.
 
 ## The harness: read before changing code
 
