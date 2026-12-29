@@ -1,0 +1,75 @@
+# Conventions and decisions
+
+How code is written here, and the decisions already made. When in doubt, copy the closest existing example named here. When existing code breaks a rule, don't fix it unless it is in scope: list it as a follow-up.
+
+## General
+
+- **Stay in scope.** What the contract needs, plus its tests and docs. No drive-by refactors, renames or reformatting.
+- Namespaces are block-scoped (`namespace X { }`). They usually stop at the area, not the full folder path: `Repositories/Pokemons/PokemonRepository.cs` is in `PokemonAPI.Repositories`. Copy the neighbors.
+- One public class per file; an interface has its own file (`IPokemonService.cs`).
+- Dependencies come through the constructor into `private readonly _camelCase` fields, against interfaces.
+- Nullable reference types are on, and the build already has many warnings: **new code adds none**. Give new properties a default (`= ""`, `= new()`) or make them nullable.
+- Comments explain why: a PokeAPI quirk, an exception to a rule.
+- No new NuGet package without a reason in the developer report. Keep all projects on the same EF Core version.
+- No secrets in committed files. Local connection strings stay local.
+
+## Crawler
+
+- One requester per PokeAPI resource: `Requesters/<Area>/I<X>Requester.cs` + `<X>Requester.cs`, implementing `IRequester<TDto>`, HTTP only through `RequesterHelper` and the named client. `PokemonsRequester` is the reference; `GamesRequester` for one that combines resources.
+- Paths and ids of PokeAPI go in `ExternalApiOptions` and `appsettings.json`, never inline.
+- DTOs mirror the JSON exactly: snake_case names, only the fields that are used, marked `IDto`; nested shapes in `DTOs/SubObjects/`.
+- One mapper per entity: `Mappers/<Area>/<X>Mapper.cs : Mapper<X>`, data in through `SetUp(...)`, `MapToDb()` builds the list, saves it once and returns it. `AbilityMapper` is the reference.
+- A new mapper is registered in `Program.cs` and added to `Orchestrator` in four places: constructor, `ClearContext` (dependent tables first), `SetUpMappers` and the chain (after everything it looks up).
+- Look entities up through `EntityFinderHelper`, English texts through `LanguageVersionHelper`, slugs through `StringHelper.Normalize`.
+- Set both the foreign key and the navigation (`GenerationId` and `Generation`).
+- Log each mapped item at Debug, the saved count at Info, a skipped item at Warn. A broken relation goes through `ExceptionHelper.LogAndThrow`.
+
+## Models and data access
+
+- Entities implement `IModel`, and `IHasName` / `IHasSprite` when they fit. `[Key] Guid Id`; a foreign key is `XId` + `[ForeignKey(nameof(XId))] X`.
+- Give strings a `[StringLength]` that fits the longest real value, checked in PokeAPI: a too long value fails the crawl.
+- A new table goes in both `IPokemonDatabaseContext` and `PokemonDatabaseContext`. Two foreign keys to the same table need `DeleteBehavior.NoAction` in `OnModelCreating`.
+- One migration per contract, with a descriptive name, created as in [map.md](map.md#migrations). Read its `Up` and `Down`. Never edit one that is already on `main`.
+- A crawl fills the tables again, so the report says when a change needs a new crawl.
+
+## PokemonAPI
+
+- Controller → service → repository. The controller validates and picks the status code, the service holds the logic, only the repository uses the db context. `PokemonController.GetGeneralInformation` with its services is the reference.
+- Return DTOs built by a static `From...` method (`PokemonSearchItemDto.FromPokemon`), never entities. `random` is an old exception.
+- DTOs override `Equals` because the tests compare them; a new field goes in there too (and `GetHashCode` in new classes).
+- Load what the caller needs with `Include`. Filter in the database (before `AsEnumerable`) when the condition translates to SQL.
+- Names from the user are compared ignoring case.
+- Not found is `NotFound()`, bad input `BadRequest()`. No exception texts in responses.
+- Adding a field is fine. Renaming, removing or retyping one breaks PokeWeakness: only when the contract says so.
+
+## Tests (MSTest + Moq)
+
+- `Tests/<Project>/<Folder>/<Class>.Tests.cs`, class `<Class>Tests`, `[TestInitialize]` for shared data, Arrange / Act / Assert comments.
+- Names say the behavior, optionally after the method: `MapsCorrectlyOverWorldEffect`, `FindPokemonByName_ThrowsIf...`.
+- Mock the context with `PokemonDbSetHelper.SetUpDbSetMock(list)`; English names with `SingleEnglishNameHelper.Generate`.
+- A mocked `DbSet` runs in memory, so it doesn't prove that a query translates to SQL. Say so in the report when a query is new.
+- Tests never call PokeAPI or a real database.
+
+---
+
+# Decisions
+
+Choices future work must follow. Don't reopen them silently: propose a change in the report, and once the owner accepts, update the entry.
+
+*D1–D8 were written down from the code, the README and the owner's notes when the harness was created. Reasons marked (inferred) still need the owner's confirmation.*
+
+**D1. A relational copy instead of calling PokeAPI live.** *Why:* the data the projects need takes heavy processing (evolutions, type relations), which is done once.
+
+**D2. A crawl rebuilds everything.** Tables are emptied and filled again; there is no incremental update. *Why (inferred):* no merging logic, and the data changes rarely.
+
+**D3. Ids are not stable, names are the public key.** Follows from D2. Endpoints take and return names.
+
+**D4. Mappers run in a fixed chain, set in the Orchestrator.** *Why:* each looks up rows the earlier ones saved.
+
+**D5. The API is read-only.** Data enters only through the crawler. *Why (inferred):* a crawl would erase anything else.
+
+**D6. Postgres is the only database.** No SQL Server or Azure support, and no switch for a database type. *Why:* the owner stopped using both (2026-12-29). *Applies to:* API, crawler, migrations.
+
+**D7. The custom logger stays behind `ILogger`.** *Why:* it can be replaced by a real one without touching its users.
+
+**D8. REST now, GraphQL maybe later.** Keep logic in services, so another front can reuse it.
