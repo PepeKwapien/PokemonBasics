@@ -48,4 +48,4 @@ It's a simple API that I develop when I need it for side projects or learning.
 
 To run it simply provide connection string to the database you have filled previously (using Data Access and External API Crawler), and run the app using either dotner, or docker.
 
-When using docker provide DB_TYPE and DB_CONNECTION_STRING envs
+When using docker provide the DB_CONNECTION_STRING env (a Postgres connection string)

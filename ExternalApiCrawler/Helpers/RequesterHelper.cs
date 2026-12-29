@@ -1,5 +1,4 @@
-﻿using Azure;
-using ExternalApiCrawler.DTOs;
+﻿using ExternalApiCrawler.DTOs;
 using ExternalApiCrawler.Options;
 using Logger;
 using Microsoft.EntityFrameworkCore.Metadata;

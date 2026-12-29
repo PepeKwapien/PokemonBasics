@@ -5,7 +5,6 @@ using Models.Games;
 using Models.Pokeballs;
 using Models.Pokemons;
 using Models.Types;
-using System.Configuration;
 using Models.Pokedexes;
 using Models.Generations;
 
@@ -46,16 +45,7 @@ namespace DataAccess
         public DbSet<DamageMultiplier> DamageMultipliers { get; set; }
         #endregion
 
-        public PokemonDatabaseContext() { }
         public PokemonDatabaseContext(DbContextOptions<PokemonDatabaseContext> options) : base(options) { }
-
-        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
-        {
-            if (!optionsBuilder.IsConfigured)
-            {
-                optionsBuilder.UseSqlServer(ConfigurationManager.ConnectionStrings["DefaultDatabase"].ConnectionString);
-            }
-        }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

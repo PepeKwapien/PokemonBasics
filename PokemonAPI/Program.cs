@@ -11,26 +11,10 @@ namespace PokemonAPI
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            string? dbType = Environment.GetEnvironmentVariable("DB_TYPE")?.ToLower() ?? "sql_server";
             string? dbConnectionString = Environment.GetEnvironmentVariable("DB_CONNECTION_STRING") ?? builder.Configuration.GetConnectionString("Default");
 
             // Add services to the container.
-            builder.Services.AddDbContext<IPokemonDatabaseContext, PokemonDatabaseContext>(options =>
-                {
-                    if (dbType == "sql_server")
-                    {
-                        options.UseSqlServer(dbConnectionString);
-                    }
-                    else if (dbType == "postgres")
-                    {
-                        options.UseNpgsql(dbConnectionString);
-                    }
-                    else
-                    {
-                        throw new ArgumentException("Invalid DB_TYPE. Must be either 'sql_server' or 'postgres'");
-                    }
-                }
-            );
+            builder.Services.AddDbContext<IPokemonDatabaseContext, PokemonDatabaseContext>(options => options.UseNpgsql(dbConnectionString));
 
             // Repositories
             builder.Services.AddScoped<IPokemonRepository, PokemonRepository>();
