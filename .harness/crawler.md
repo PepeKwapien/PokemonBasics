@@ -4,12 +4,30 @@ How PokeAPI data becomes rows. Read it before touching `ExternalApiCrawler`, `Mo
 
 ## Flow
 
-`Program.cs` builds the services and calls `Orchestrator.Start()`, which stops at the first step that fails (logged, the program prints "Nay"):
+`Program.cs` reads the settings, builds the services (`CrawlerServices`) and calls `Orchestrator.Start()`. The first step that throws ends the crawl:
 
-1. **`GetDtos`**: all requesters run in parallel; each fetches its own items one at a time.
-2. **`ClearContext`**: empties the tables. **A crawl destroys the current data.**
-3. **`SetUpMappers`**: hands each mapper the DTO lists it needs.
-4. **`ChainAndStartMappers`**: runs the mappers in order. Each one saves on its own; there is no overall transaction.
+1. **`CheckConnection`**: the connection string, the database and its tables, before anything is downloaded.
+2. **`GetDtos`**: all requesters run in parallel; each fetches its own items one at a time. When one fails, the others stop.
+3. **`SetUpMappers`**: hands each mapper the DTOs it needs. All are lists in memory, except the Pokemon.
+4. **`BeginReplacement`**: opens the transaction and empties the tables.
+5. **`ChainAndStartMappers`**: runs the mappers in order.
+6. **`Commit`**. **A successful crawl replaces all data**; after a failure (or Ctrl+C, or a lost connection) the old data is still there.
+
+The end is a summary in the log (result, duration, peak memory, rows per table; after a failure the reason, for a database error the one of Postgres and not the general text of EF) and the exit code: 0 only on success.
+
+## Answers of PokeAPI on disk
+
+- `AnswerStore` keeps every answer unchanged in its own file (`pokemon/25.json`, a page of a list in `pokemon-offset-20-limit-20.json`). `AnswerDownloader` does the HTTP: 3 repetitions after no connection, a timeout, 429 or 5xx; any other error status fails at once.
+- An answer is written to a `.tmp` file and renamed when it is complete. With `AnswerFiles:Reuse` a file that isn't valid JSON counts as missing.
+- `Reuse` after a failed download can mix old and new pages of a list, and then an item is missing without any message. It is safe when all files are from one crawl.
+- What is mapped is decided by PokeAPI's lists, never by the files in the folder.
+- A collection from a requester reads its files again each time it is enumerated. Never make a list of all Pokemon: with their moves they are too large for the memory.
+
+## Memory and the transaction
+
+- `PokemonMoves` (about 665,000 rows) is mapped and saved in parts of 5,000; `MapToDb` of that mapper works only while its result is enumerated.
+- After every mapper, and every part, the context forgets its entities (`StopTracking`). A mapper must not use an entity from before that: EF would insert it again. Look it up again.
+- The tables are emptied with `DELETE`. `TRUNCATE` would block the API until the end of the crawl.
 
 ## Mapper order
 
@@ -39,10 +57,10 @@ The hard part: PokeAPI doesn't say which variety evolves into which. `EvolutionM
 - When the number of target forms is a multiple of the number of base forms, they are paired in turn (1-1, n-n, 1-n, n-2n).
 - More base forms than targets with exactly one target: only the last base form evolves (a regional evolution).
 - Species that fit neither are listed by name as exceptions: `pikachu`, `eevee`, `basculin`, `darumaka`, `rockruff`, and `darmanitan` for the details.
-- Anything else throws, which **stops the crawl after the tables were emptied**. New PokeAPI data can trigger this; the fix is a new exception with a test.
+- Anything else throws, which stops the crawl; the old data is kept. New PokeAPI data can trigger this; the fix is a new exception with a test.
 
 ## Configuration (`Config/appsettings.json`)
 
-`ConnectionStrings:DefaultDatabase`, `ExternalApiSettings` (base URL and paths), `LoggerSettings` ([map.md](map.md#logging)) and `ImageSettings`. There is no environment variable override: the owner edits the file locally, and that edit is never committed. The log path is relative to the build output, so the files are in `Logs` in the repository root.
+The file has the defaults, an environment variable wins over it, and an argument over both (`CrawlerConfiguration`). An unknown argument stops the start. All settings and how to run the crawler: [its README](../PokemonBasics.ExternalApiCrawler/README.md), the only place that lists them. A test compares its table with the file, so a new setting goes in both.
 
 `ImageManager` (download sprites, upload them to Imgur, store the new link) is registered, but its call in `Program.cs` is commented out.

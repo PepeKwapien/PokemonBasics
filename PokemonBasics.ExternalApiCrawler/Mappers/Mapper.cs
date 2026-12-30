@@ -23,7 +23,12 @@ namespace PokemonBasics.ExternalApiCrawler.Mappers
         }
         public void StartChain()
         {
-            MapToDb();
+            // The rows aren't kept here, so the ones of a large table leave the memory after they are saved
+            foreach (T _ in MapToDb())
+            {
+            }
+
+            _dbContext.StopTracking();
 
             if (NextChainLink != null)
             {
@@ -31,7 +36,7 @@ namespace PokemonBasics.ExternalApiCrawler.Mappers
             }
         }
        
-        // Method to map DTOs to the model collection
-        public abstract List<T> MapToDb();
+        // Method to map DTOs to the model collection and save it. A mapper of a large table saves and returns it in parts
+        public abstract IEnumerable<T> MapToDb();
     }
 }

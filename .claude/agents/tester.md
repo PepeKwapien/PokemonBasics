@@ -42,7 +42,7 @@ Met, not met or unverifiable, with evidence:
 ### 5. Look for bugs and regressions
 Confirm each suspicion in the code or with a test before reporting it:
 
-- **Data**: right name source for lookups, mapper order, `ClearContext` covers new tables, string lengths against real values, alternate forms, Pokemon that were skipped, missing English texts.
+- **Data**: right name source for lookups, mapper order, `CrawlDatabase.BeginReplacement` empties new tables, string lengths against real values, alternate forms, Pokemon that were skipped, missing English texts.
 - **Migration**: matches the model, Postgres types, `Up` and `Down` complete, existing rows stay valid.
 - **API**: null relations (no second type, no national number), letter case, empty results, bad input, missing `Include`, queries that won't translate to SQL (mocked sets hide this).
 - **Consumers**: compare routes, field names and types with their use in `../PokeWeakness/src/app` (read only).

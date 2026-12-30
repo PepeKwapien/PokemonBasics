@@ -10,7 +10,7 @@ namespace PokemonBasics.ExternalApiCrawler.Mappers
     public class PokemonAbilityMapper : Mapper<PokemonAbility>
     {
         private readonly ILogger _logger;
-        private List<PokemonDto> _pokemonDtos;
+        private IEnumerable<PokemonDto> _pokemonDtos;
         private List<AbilityDto> _abilityDtos;
 
         public PokemonAbilityMapper(IPokemonDatabaseContext dbContext, ILogger logger) : base(dbContext)
@@ -57,7 +57,7 @@ namespace PokemonBasics.ExternalApiCrawler.Mappers
             return pokemonAbilities;
         }
 
-        public void SetUp(List<PokemonDto> pokemons, List<AbilityDto> abilities)
+        public void SetUp(IEnumerable<PokemonDto> pokemons, List<AbilityDto> abilities)
         {
             _pokemonDtos = pokemons;
             _abilityDtos = abilities;

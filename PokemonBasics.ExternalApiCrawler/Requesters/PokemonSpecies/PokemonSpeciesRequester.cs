@@ -1,38 +1,20 @@
-﻿using PokemonBasics.ExternalApiCrawler.DTOs;
-using PokemonBasics.ExternalApiCrawler.Helpers;
+﻿using PokemonBasics.ExternalApiCrawler.Answers;
+using PokemonBasics.ExternalApiCrawler.DTOs;
 using PokemonBasics.ExternalApiCrawler.Options;
-using PokemonBasics.Logger;
 using Microsoft.Extensions.Options;
 
 namespace PokemonBasics.ExternalApiCrawler.Requesters
 {
-    public class PokemonSpeciesRequester : IPokemonSpeciesRequester
+    public class PokemonSpeciesRequester : Requester<PokemonSpeciesDto>, IPokemonSpeciesRequester
     {
-        private readonly IHttpClientFactory _externalHttpClientFactory;
-        private readonly ILogger _logger;
-        private readonly ExternalApiOptions _externalApiOptions;
-
-        public PokemonSpeciesRequester(
-            IHttpClientFactory httpClientFactory,
-            IOptions<ExternalApiOptions> externalApiOptions,
-            ILogger logger
-            )
+        public PokemonSpeciesRequester(IAnswerStore answerStore, IOptions<ExternalApiOptions> externalApiOptions)
+            : base(answerStore, externalApiOptions)
         {
-            _externalHttpClientFactory = httpClientFactory;
-            _logger = logger;
-            _externalApiOptions = externalApiOptions.Value;
         }
 
-        public async Task<List<PokemonSpeciesDto>> GetCollection()
+        public override async Task<IEnumerable<PokemonSpeciesDto>> GetCollection()
         {
-            List<PokemonSpeciesDto> pokemonSpecies = new List<PokemonSpeciesDto>();
-
-            using (var client = _externalHttpClientFactory.CreateClient(_externalApiOptions.ClientName))
-            {
-                pokemonSpecies = await RequesterHelper.GetCollectionFromRestfulPoint<PokemonSpeciesDto>(client, _externalApiOptions.PokemonSpeciesPath, _logger);
-            }
-
-            return pokemonSpecies;
+            return await _answerStore.GetCollectionFromRestfulPoint<PokemonSpeciesDto>(_externalApiOptions.PokemonSpeciesPath);
         }
     }
 }

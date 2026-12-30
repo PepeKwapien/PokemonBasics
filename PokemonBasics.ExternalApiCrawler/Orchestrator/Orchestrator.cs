@@ -1,4 +1,8 @@
-﻿using PokemonBasics.DataAccess;
+﻿using System.Data.Common;
+using System.Diagnostics;
+using Microsoft.EntityFrameworkCore;
+using Npgsql;
+using PokemonBasics.ExternalApiCrawler.Database;
 using PokemonBasics.ExternalApiCrawler.DTOs;
 using PokemonBasics.ExternalApiCrawler.Mappers;
 using PokemonBasics.ExternalApiCrawler.Requesters;
@@ -8,8 +12,10 @@ namespace PokemonBasics.ExternalApiCrawler
 {
     public class Orchestrator : IOrchestrator
     {
+        public const string OldDataWasKept = "The old data was kept";
+
         #region Injected Services
-        private readonly IPokemonDatabaseContext _databaseContext;
+        private readonly ICrawlDatabase _database;
         private readonly IEvolutionsRequester _evolutionsRequester;
         private readonly IGamesRequester _gamesRequester;
         private readonly IGenerationsRequester _generationsRequester;
@@ -43,7 +49,8 @@ namespace PokemonBasics.ExternalApiCrawler
         private List<GenerationDto> _generationDtos;
         private List<PokeballDto> _pokeballDtos;
         private List<PokedexDto> _pokedexDtos;
-        private List<PokemonDto> _pokemonDtos;
+        // Read from the files one by one, because together they are too large for the memory
+        private IEnumerable<PokemonDto> _pokemonDtos;
         private List<AbilityDto> _pokemonAbilitiesDtos;
         private List<MoveDto> _pokemonMovesDtos;
         private List<PokemonSpeciesDto> _pokemonSpeciesDtos;
@@ -51,7 +58,7 @@ namespace PokemonBasics.ExternalApiCrawler
         #endregion
 
         public Orchestrator(
-            IPokemonDatabaseContext databaseContext,
+            ICrawlDatabase database,
             IEvolutionsRequester evolutionsRequester,
             IGamesRequester gamesRequester,
             IGenerationsRequester generationsRequester,
@@ -81,7 +88,7 @@ namespace PokemonBasics.ExternalApiCrawler
             )
         {
             #region Assign injected services
-            _databaseContext = databaseContext;
+            _database = database;
             _evolutionsRequester = evolutionsRequester;
             _gamesRequester = gamesRequester;
             _generationsRequester = generationsRequester;
@@ -123,124 +130,141 @@ namespace PokemonBasics.ExternalApiCrawler
             #endregion
         }
 
+        public string DatabaseState { get; private set; } = OldDataWasKept;
+
         public async Task<bool> Start()
         {
-            if (
-                (await GetDtos()) &&
-                ClearContext() &&
-                SetUpMappers() &&
-                ChainAndStartMappers())
+            Stopwatch duration = Stopwatch.StartNew();
+            bool isConnected = false;
+
+            try
             {
-                _logger.Info("Successfully orchestrated database population. Congratulations!");
+                _database.CheckConnection();
+                isConnected = true;
+
+                await GetDtos();
+                SetUpMappers();
+
+                _database.BeginReplacement();
+                ChainAndStartMappers();
+                IReadOnlyDictionary<string, long> rows = _database.CountRows();
+
+                DatabaseState = "It stopped while the new data was being saved, so check which data the database has";
+                _database.Commit();
+                DatabaseState = "The new data was saved";
+
+                LogRows(rows);
+                _logger.Info($"The crawl succeeded{DescribeEffort(duration)}. {DatabaseState}");
+
                 return true;
             }
-            else
+            catch (Exception ex)
             {
-                _logger.Warn("Operation of populating the database was not successful. Check the logs to find more information");
+                _logger.Error(ex.ToString());
+
+                // The messages of CheckConnection are already the ones to show
+                string reason = ex.Message;
+
+                if (isConnected)
+                {
+                    reason = GetReason(ex);
+                    Rollback();
+                }
+
+                _logger.Error($"The crawl failed{DescribeEffort(duration)}: {reason.TrimEnd('.')}. {DatabaseState}");
+
                 return false;
             }
-
         }
 
-        private async Task<bool> GetDtos()
+        private async Task GetDtos()
+        {
+            var evolutionChainTask = _evolutionsRequester.GetCollection();
+            var gamesTask = _gamesRequester.GetCollection();
+            var generationTask = _generationsRequester.GetCollection();
+            var pokeballTask = _pokeballsRequester.GetCollection();
+            var pokedexTask = _pokedexesRequester.GetCollection();
+            var pokemonTask = _pokemonsRequester.GetCollection();
+            var pokemonAbilitiesTask = _pokemonAbilitiesRequester.GetCollection();
+            var pokemonMovesTask = _pokemonMovesRequester.GetCollection();
+            var pokemonSpeciesTask = _pokemonSpeciesRequester.GetCollection();
+            var pokemonTypesTask = _pokemonTypesRequester.GetCollection();
+
+            // Throws the problem of the requester that failed. The ones that stopped because of it are only cancelled
+            await Task.WhenAll(
+                evolutionChainTask,
+                gamesTask,
+                generationTask,
+                pokeballTask,
+                pokedexTask,
+                pokemonTask,
+                pokemonAbilitiesTask,
+                pokemonMovesTask,
+                pokemonSpeciesTask,
+                pokemonTypesTask);
+
+            _evolutionChainDtos = (await evolutionChainTask).ToList();
+            _gamesDtos = (await gamesTask).ToList();
+            _generationDtos = (await generationTask).ToList();
+            _pokeballDtos = (await pokeballTask).ToList();
+            _pokedexDtos = (await pokedexTask).ToList();
+            _pokemonDtos = await pokemonTask;
+            _pokemonAbilitiesDtos = (await pokemonAbilitiesTask).ToList();
+            _pokemonMovesDtos = (await pokemonMovesTask).ToList();
+            _pokemonSpeciesDtos = (await pokemonSpeciesTask).ToList();
+            _pokemonTypesDtos = (await pokemonTypesTask).ToList();
+        }
+
+        private void Rollback()
         {
             try
             {
-                var evolutionChainTask = _evolutionsRequester.GetCollection();
-                var gamesTask = _gamesRequester.GetCollection();
-                var generationTask = _generationsRequester.GetCollection();
-                var pokeballTask = _pokeballsRequester.GetCollection();
-                var pokedexTask = _pokedexesRequester.GetCollection();
-                var pokemonTask = _pokemonsRequester.GetCollection();
-                var pokemonAbilitiesTask = _pokemonAbilitiesRequester.GetCollection();
-                var pokemonMovesTask = _pokemonMovesRequester.GetCollection();
-                var pokemonSpeciesTask = _pokemonSpeciesRequester.GetCollection();
-                var pokemonTypesTask = _pokemonTypesRequester.GetCollection();
-
-                var allTasks = new List<Task>
-                {
-                    evolutionChainTask,
-                    gamesTask,
-                    generationTask,
-                    pokeballTask,
-                    pokedexTask,
-                    pokemonTask,
-                    pokemonAbilitiesTask,
-                    pokemonMovesTask,
-                    pokemonSpeciesTask,
-                    pokemonTypesTask
-                };
-
-                await Task.WhenAll(allTasks);
-
-                _evolutionChainDtos = await evolutionChainTask;
-                _gamesDtos = await gamesTask;
-                _generationDtos = await generationTask;
-                _pokeballDtos = await pokeballTask;
-                _pokedexDtos = await pokedexTask;
-                _pokemonDtos = await pokemonTask;
-                _pokemonAbilitiesDtos = await pokemonAbilitiesTask;
-                _pokemonMovesDtos = await pokemonMovesTask;
-                _pokemonSpeciesDtos = await pokemonSpeciesTask;
-                _pokemonTypesDtos = await pokemonTypesTask;
-            }
-            catch(AggregateException ex)
-            {
-                ex = ex.Flatten();
-                foreach(var exIn in ex.InnerExceptions)
-                {
-                    _logger.Error(exIn.Message);
-                    _logger.Error(exIn.StackTrace ?? "No stack trace");
-                }
-
-                return false;
+                _database.Rollback();
+                LogRows(_database.CountRows());
             }
             catch (Exception ex)
             {
-                _logger.Error(ex.Message);
-                _logger.Error(ex.StackTrace ?? "No stack trace");
-                return false;
+                // The database does the rollback on its own when it loses the connection
+                _logger.Warn($"The rows couldn't be counted after the failure: {ex.Message}");
             }
-
-            return true;
         }
 
-        private bool ClearContext()
+        // EF hides the message of the database behind a general one. Other exceptions keep theirs,
+        // because it says more than the inner one (the address of an answer, for example)
+        private static string GetReason(Exception exception)
         {
-            try
+            for (Exception? current = exception; current is not null; current = current.InnerException)
             {
-                _databaseContext.Evolutions.RemoveRange(_databaseContext.Evolutions);
-                _databaseContext.AlternateForms.RemoveRange(_databaseContext.AlternateForms);
-                _databaseContext.PokemonEntries.RemoveRange(_databaseContext.PokemonEntries);
-                _databaseContext.PokemonAbilities.RemoveRange(_databaseContext.PokemonAbilities);
-                _databaseContext.PokemonMoves.RemoveRange(_databaseContext.PokemonMoves);
-                _databaseContext.Games.RemoveRange(_databaseContext.Games);
-                _databaseContext.Pokedexes.RemoveRange(_databaseContext.Pokedexes);
-                _databaseContext.Pokemons.RemoveRange(_databaseContext.Pokemons);
-                _databaseContext.Abilities.RemoveRange(_databaseContext.Abilities);
-                _databaseContext.Moves.RemoveRange(_databaseContext.Moves);
-                _databaseContext.Pokeballs.RemoveRange(_databaseContext.Pokeballs);
-                _databaseContext.Generations.RemoveRange(_databaseContext.Generations);
-                _databaseContext.DamageMultipliers.RemoveRange(_databaseContext.DamageMultipliers);
-                _databaseContext.Types.RemoveRange(_databaseContext.Types);
-
-                _databaseContext.SaveChanges();
-            }
-            catch (Exception ex)
-            {
-                _logger.Error(ex.Message);
-                if (ex.InnerException != null)
+                if (current is DbException or DbUpdateException)
                 {
-                    _logger.Error(ex.InnerException.Message);
+                    // The whole message of Postgres can have several lines
+                    return exception.GetBaseException() is PostgresException postgres
+                        ? $"{postgres.SqlState}: {postgres.MessageText}"
+                        : exception.GetBaseException().Message;
                 }
-                _logger.Error(ex.StackTrace ?? "No stack trace");
-                return false;
             }
 
-            return true;
+            return exception.Message;
         }
 
-        private bool SetUpMappers()
+        private void LogRows(IReadOnlyDictionary<string, long> rows)
+        {
+            _logger.Info("Rows in the database:");
+
+            foreach (var (table, count) in rows)
+            {
+                _logger.Info($"  {table}: {count}");
+            }
+        }
+
+        private static string DescribeEffort(Stopwatch duration)
+        {
+            using Process process = Process.GetCurrentProcess();
+
+            return $" after {duration.Elapsed:hh\\:mm\\:ss} with a memory peak of {process.PeakWorkingSet64 / 1024 / 1024} MB";
+        }
+
+        private void SetUpMappers()
         {
             _abilityMapper.SetUp(_pokemonAbilitiesDtos, _generationDtos);
             _pokemonAbilityMapper.SetUp(_pokemonDtos, _pokemonAbilitiesDtos);
@@ -257,11 +281,9 @@ namespace PokemonBasics.ExternalApiCrawler
             _regionalVariantMapper.SetUp(_pokemonSpeciesDtos);
             _damageMultiplierMapper.SetUp(_pokemonTypesDtos);
             _pokemonTypeMapper.SetUp(_pokemonTypesDtos);
-
-            return true;
         }
 
-        private bool ChainAndStartMappers()
+        private void ChainAndStartMappers()
         {
             _pokemonTypeMapper
                 .Next(_damageMultiplierMapper)
@@ -279,22 +301,7 @@ namespace PokemonBasics.ExternalApiCrawler
                 .Next(_regionalVariantMapper)
                 .Next(_evolutionMapper);
 
-            try
-            {
-                _pokemonTypeMapper.StartChain();
-            }
-            catch (Exception ex)
-            {
-                _logger.Error(ex.Message);
-                if (ex.InnerException != null)
-                {
-                    _logger.Error(ex.InnerException.Message);
-                }
-                _logger.Error(ex.StackTrace ?? "No stack trace");
-                return false;
-            }
-
-            return true;
+            _pokemonTypeMapper.StartChain();
         }
     }
 }

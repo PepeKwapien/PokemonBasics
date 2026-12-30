@@ -1,45 +1,27 @@
-﻿using PokemonBasics.ExternalApiCrawler.DTOs;
-using PokemonBasics.ExternalApiCrawler.Helpers;
+﻿using PokemonBasics.ExternalApiCrawler.Answers;
+using PokemonBasics.ExternalApiCrawler.DTOs;
 using PokemonBasics.ExternalApiCrawler.Options;
-using PokemonBasics.Logger;
 using Microsoft.Extensions.Options;
 
 namespace PokemonBasics.ExternalApiCrawler.Requesters
 {
-    public class GamesRequester : IGamesRequester
+    public class GamesRequester : Requester<GamesDto>, IGamesRequester
     {
-        private readonly IHttpClientFactory _externalHttpClientFactory;
-        private readonly ILogger _logger;
-        private readonly ExternalApiOptions _externalApiOptions;
-
-        public GamesRequester(
-            IHttpClientFactory httpClientFactory,
-            IOptions<ExternalApiOptions> externalApiOptions,
-            ILogger logger
-            )
+        public GamesRequester(IAnswerStore answerStore, IOptions<ExternalApiOptions> externalApiOptions)
+            : base(answerStore, externalApiOptions)
         {
-            _externalHttpClientFactory = httpClientFactory;
-            _logger = logger;
-            _externalApiOptions = externalApiOptions.Value;
         }
 
-        public async Task<List<GamesDto>> GetCollection()
+        public override async Task<IEnumerable<GamesDto>> GetCollection()
         {
             List<GamesDto> games = new List<GamesDto>();
 
-            using (var client = _externalHttpClientFactory.CreateClient(_externalApiOptions.ClientName))
+            foreach (VersionGroupDto versionGroup in await _answerStore.GetCollectionFromRestfulPoint<VersionGroupDto>(_externalApiOptions.VersionGroupPath))
             {
+                List<string> versionUrls = versionGroup.versions.Select(version => version.url).ToList();
+                IEnumerable<VersionDto> versions = await _answerStore.GetCollection<VersionDto>(versionUrls);
 
-                List<VersionGroupDto> versionGroups = await RequesterHelper.GetCollectionFromRestfulPoint<VersionGroupDto>
-                    (client, _externalApiOptions.VersionGroupPath, _logger);
-
-                foreach (var versionGroup in versionGroups)
-                {
-                    List<string> versionCollection = versionGroup.versions.Select(version => version.url).ToList();
-                    List<VersionDto> versions = await RequesterHelper.GetCollection<VersionDto>(client ,versionCollection, _logger);
-
-                    games.Add(new GamesDto { VersionGroup= versionGroup, Versions = versions });
-                }
+                games.Add(new GamesDto { VersionGroup = versionGroup, Versions = versions.ToList() });
             }
 
             return games;

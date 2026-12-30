@@ -10,6 +10,8 @@ using PokemonBasics.Models.Pokemons;
 using Moq;
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using Microsoft.EntityFrameworkCore;
 using PokemonBasics.Tests.TestHelpers;
 
 namespace PokemonBasics.Tests.ExternalApiCrawler.Mappers
@@ -146,7 +148,7 @@ namespace PokemonBasics.Tests.ExternalApiCrawler.Mappers
             // Arrange
 
             // Act
-            var result = _mapper.MapToDb();
+            var result = _mapper.MapToDb().ToList();
 
             // Assert
             Assert.IsNotNull(result);
@@ -159,6 +161,65 @@ namespace PokemonBasics.Tests.ExternalApiCrawler.Mappers
                 Assert.AreEqual(16, result[i].MinimalLevel);
                 Assert.AreEqual("Tutor", result[i].Method);   
             }
+        }
+
+        [TestMethod]
+        public void SavesManyRowsInPartsAndForgetsThem()
+        {
+            // Arrange. The rows go to a real context, which would insert a pokemon again if the mapper used a forgotten one
+            SavedRowsRecorder recorder = new();
+            using PokemonDatabaseContext context = new(new DbContextOptionsBuilder<PokemonDatabaseContext>()
+                .UseNpgsql("Host=none")
+                .AddInterceptors(recorder)
+                .Options);
+            context.AttachRange(_pokemons.Cast<object>().Concat(_moves).Concat(_games));
+            _databaseContext.Setup(dc => dc.PokemonMoves).Returns(context.PokemonMoves);
+            _databaseContext.Setup(dc => dc.SaveChanges()).Returns(() => context.SaveChanges());
+            _databaseContext.Setup(dc => dc.StopTracking()).Callback(() =>
+            {
+                context.StopTracking();
+                Assert.AreEqual(0, context.ChangeTracker.Entries().Count());
+                // In the crawler the next query gives fresh entities
+                context.AttachRange(_pokemons.Cast<object>().Concat(_moves).Concat(_games));
+            });
+
+            const int rowsPerPokemon = 1000;
+            int read = 0;
+            int mostReadBeforeASave = 0;
+            _pokemonDtos[0].moves[0].version_group_details = Enumerable.Repeat(_pokemonDtos[0].moves[0].version_group_details[0], rowsPerPokemon).ToArray();
+            IEnumerable<PokemonDto> ReadPokemons()
+            {
+                for (int i = 0; i < 12; i++)
+                {
+                    read++;
+                    mostReadBeforeASave = Math.Max(mostReadBeforeASave, read - recorder.Parts.Sum(part => part.Length) / rowsPerPokemon);
+                    yield return _pokemonDtos[0];
+                }
+            }
+            _mapper.SetUp(ReadPokemons(), _moveDtos, _gamesDtos);
+
+            // Act
+            _mapper.StartChain();
+
+            // Assert
+            CollectionAssert.AreEqual(new[] { 5000, 5000, 2000 }, recorder.Parts.Select(part => part.Length).ToArray());
+            Assert.AreEqual(12000, recorder.Parts.SelectMany(part => part).Distinct().Count());
+            Assert.AreEqual(PokemonMoveMapper.PartSize / rowsPerPokemon, mostReadBeforeASave);
+            _logger.Verify(logger => logger.Info("Saved 12000 pokemon moves"));
+        }
+
+        [TestMethod]
+        public void SkipsTheMovesOfAnUnknownPokemon()
+        {
+            // Arrange
+            _pokemonDtos[0].name = "missingno";
+
+            // Act
+            var result = _mapper.MapToDb().ToList();
+
+            // Assert
+            Assert.AreEqual(0, result.Count);
+            _logger.Verify(logger => logger.Warn(It.Is<string>(message => message.Contains("missingno"))));
         }
     }
 }

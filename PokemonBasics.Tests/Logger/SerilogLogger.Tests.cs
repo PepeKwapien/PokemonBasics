@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using PokemonBasics.Logger;
 using PokemonBasics.Tests.TestHelpers;
@@ -39,6 +40,31 @@ namespace PokemonBasics.Tests.Logger
             // Assert
             CollectionAssert.AreEqual(new[] { "DBG", "INF", "WRN", "ERR" }.Select(name => expected.Contains(name)).ToArray(), results);
             CollectionAssert.AreEqual(expected, _folder.ReadLogLines().Select(line => line.Split('[', ']')[1]).ToArray());
+        }
+
+        [TestMethod]
+        public void Close_WritesItsMessageLastWhileOthersAreLogging()
+        {
+            // Arrange
+            using SerilogLogger logger = CreateLogger();
+            using CountdownEvent started = new(2);
+            Thread[] others = Enumerable.Range(0, 2).Select(_ => new Thread(() =>
+            {
+                logger.Info("Message");
+                started.Signal();
+                while (logger.Info("Message"))
+                {
+                }
+            })).ToArray();
+            Array.ForEach(others, thread => thread.Start());
+            started.Wait();
+
+            // Act
+            logger.Close("The end");
+
+            // Assert. The threads end because a closed logger returns false
+            Array.ForEach(others, thread => thread.Join());
+            StringAssert.EndsWith(_folder.ReadLogLines().Last(), "[ERR] The end");
         }
 
         [TestMethod]

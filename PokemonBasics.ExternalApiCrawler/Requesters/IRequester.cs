@@ -4,6 +4,7 @@ namespace PokemonBasics.ExternalApiCrawler.Requesters
 {
     public interface IRequester<T> where T: IDto
     {
-        Task<List<T>> GetCollection();
+        // The Pokemon are read from their files again every time the result is enumerated
+        Task<IEnumerable<T>> GetCollection();
     }
 }

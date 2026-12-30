@@ -11,7 +11,7 @@ namespace PokemonBasics.ExternalApiCrawler.Mappers
     public class PokemonMapper : Mapper<Pokemon>
     {
         private readonly ILogger _logger;
-        private List<PokemonDto> _pokemonDtos;
+        private IEnumerable<PokemonDto> _pokemonDtos;
         private List<PokemonSpeciesDto> _pokemonSpeciesDtos;
         private List<GenerationDto> _generationDtos;
 
@@ -94,7 +94,7 @@ namespace PokemonBasics.ExternalApiCrawler.Mappers
             return pokemons;
         }
 
-        public void SetUp(List<PokemonDto> pokemons, List<PokemonSpeciesDto> pokemonSpecies, List<GenerationDto> generations)
+        public void SetUp(IEnumerable<PokemonDto> pokemons, List<PokemonSpeciesDto> pokemonSpecies, List<GenerationDto> generations)
         {
             _pokemonDtos = pokemons;
             _pokemonSpeciesDtos = pokemonSpecies;

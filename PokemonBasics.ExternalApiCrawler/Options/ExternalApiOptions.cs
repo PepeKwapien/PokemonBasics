@@ -2,6 +2,8 @@
 {
     public class ExternalApiOptions
     {
+        public const string SectionName = "ExternalApiSettings";
+
         public string BaseUrl { get; set; } = null!;
         public string ClientName { get; set; } = null!;
         public string PokemonTypePath { get; set; } = null!;

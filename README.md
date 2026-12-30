@@ -32,14 +32,15 @@ Having said that this API is a RestfulAPI which allows me to get to one endpoint
 
 Not going into a lof of details project consists of 4 main components:
 - DTOs which are just classes with properties I want to retrieve from the endpoints. These classes are marked with IDto interface
-- Requesters which send requests to the corresponding ednpoint and perform logic of going through the restful API. Requesters retrieve IDto collections
+- Requesters which send requests to the corresponding ednpoint and perform logic of going through the restful API. Requesters retrieve IDto collections and keep the answers in files
 - Mappers which take IDto collections (most of the time more than one collection) and perform a set of actions to make IModel collection out of them (n IDto collections -> 1 IModel collection) which is then saved to the database. Mappers have to work in a correct order otherwise the data saved to the database will generate errors. Mappers can be chained using fluent API method and started so that they execute in correct order
-- Orchestrator which assures that everything happens in a correct order. First requesters need to get collections of IDtos, then orchestrator sets the collections mappers will be working on and lastly it creates a correct chain of mappers and starts them. The whole process lasts approximately 10 minutes depending on your computer and network connection
+- Orchestrator which assures that everything happens in a correct order. First requesters need to get collections of IDtos, then orchestrator sets the collections mappers will be working on and lastly it creates a correct chain of mappers and starts them.
 
-<b>Be warned</b>:
-In its peak this process can take up to 2GB of your memory
+The answers of PokeAPI are kept in files, so the whole process stays under 500 MB of memory
 
-After the program.cs stops being executed the database is filled with objects related to pokemons
+After a successful run the database is filled with objects related to pokemons. When something goes wrong it keeps the data it had before
+
+<b>How to run it, and all of its settings</b>: [README of the crawler](PokemonBasics.ExternalApiCrawler/README.md)
 
 
 ## API

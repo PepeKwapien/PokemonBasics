@@ -363,3 +363,7 @@ MigrationBackup/
 FodyWeavers.xsd
 
 Images
+
+# Answers of PokeAPI, kept by the crawler
+/PokeApiAnswers/
+

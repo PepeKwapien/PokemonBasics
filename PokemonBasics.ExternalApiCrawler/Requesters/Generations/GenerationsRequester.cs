@@ -1,38 +1,20 @@
-﻿using PokemonBasics.ExternalApiCrawler.DTOs;
-using PokemonBasics.ExternalApiCrawler.Helpers;
+﻿using PokemonBasics.ExternalApiCrawler.Answers;
+using PokemonBasics.ExternalApiCrawler.DTOs;
 using PokemonBasics.ExternalApiCrawler.Options;
-using PokemonBasics.Logger;
 using Microsoft.Extensions.Options;
 
 namespace PokemonBasics.ExternalApiCrawler.Requesters
 {
-    public class GenerationsRequester : IGenerationsRequester
+    public class GenerationsRequester : Requester<GenerationDto>, IGenerationsRequester
     {
-        private readonly IHttpClientFactory _externalHttpClientFactory;
-        private readonly ILogger _logger;
-        private readonly ExternalApiOptions _externalApiOptions;
-
-        public GenerationsRequester(
-            IHttpClientFactory httpClientFactory,
-            IOptions<ExternalApiOptions> externalApiOptions,
-            ILogger logger
-            )
+        public GenerationsRequester(IAnswerStore answerStore, IOptions<ExternalApiOptions> externalApiOptions)
+            : base(answerStore, externalApiOptions)
         {
-            _externalHttpClientFactory = httpClientFactory;
-            _logger = logger;
-            _externalApiOptions = externalApiOptions.Value;
         }
 
-        public async Task<List<GenerationDto>> GetCollection()
+        public override async Task<IEnumerable<GenerationDto>> GetCollection()
         {
-            List<GenerationDto> generations = new List<GenerationDto>();
-
-            using (var client = _externalHttpClientFactory.CreateClient(_externalApiOptions.ClientName))
-            {
-                generations = await RequesterHelper.GetCollectionFromRestfulPoint<GenerationDto>(client, _externalApiOptions.GenerationPath, _logger);
-            }
-
-            return generations;
+            return await _answerStore.GetCollectionFromRestfulPoint<GenerationDto>(_externalApiOptions.GenerationPath);
         }
     }
 }

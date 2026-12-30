@@ -44,6 +44,9 @@ namespace PokemonBasics.DataAccess
         DbSet<DamageMultiplier> DamageMultipliers { get; set; }
 
         int SaveChanges();
+
+        // Forgets the entities that were loaded and saved, so that they don't stay in memory
+        void StopTracking();
     }
 
 }

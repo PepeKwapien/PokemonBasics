@@ -47,6 +47,11 @@ namespace PokemonBasics.DataAccess
 
         public PokemonDatabaseContext(DbContextOptions<PokemonDatabaseContext> options) : base(options) { }
 
+        public void StopTracking()
+        {
+            ChangeTracker.Clear();
+        }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             modelBuilder.Entity<DamageMultiplier>()

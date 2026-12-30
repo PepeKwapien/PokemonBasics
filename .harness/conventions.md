@@ -12,15 +12,17 @@ How code is written here, and the decisions already made. When in doubt, copy th
 - Nullable reference types are on, and **new code adds no warnings**. Give new properties a default (`= ""`, `= new()`) or make them nullable. Existing properties that EF, JSON, the configuration or a test's setup fills have `= null!`: it changes neither the behavior nor the database schema.
 - Comments explain why: a PokeAPI quirk, an exception to a rule.
 - No new NuGet package without a reason in the developer report. Keep all projects on the same EF Core version.
+- No magic literals: a value that names something elsewhere (a configuration section, a connection string) or needs an explanation is a constant next to its owner. An options class holds its section as `SectionName`.
 - No secrets in committed files. Local connection strings stay local.
 
 ## Crawler
 
-- One requester per PokeAPI resource: `Requesters/<Area>/I<X>Requester.cs` + `<X>Requester.cs`, implementing `IRequester<TDto>`, HTTP only through `RequesterHelper` and the named client. `PokemonsRequester` is the reference; `GamesRequester` for one that combines resources.
-- Paths and ids of PokeAPI go in `ExternalApiOptions` and `appsettings.json`, never inline.
+- One requester per PokeAPI resource: `Requesters/<Area>/I<X>Requester.cs` + `<X>Requester.cs`, `<X>Requester : Requester<TDto>, I<X>Requester`. The base class has the `IAnswerStore` (the only way to an answer) and the options. `PokemonsRequester` is the reference; `GamesRequester` for one that combines resources.
+- Paths and ids of PokeAPI go in `ExternalApiOptions` and `appsettings.json`, never inline. Every setting is also in the table of the crawler's README.
 - DTOs mirror the JSON exactly: snake_case names, only the fields that are used, marked `IDto`; nested shapes in `DTOs/SubObjects/`.
-- One mapper per entity: `Mappers/<Area>/<X>Mapper.cs : Mapper<X>`, data in through `SetUp(...)`, `MapToDb()` builds the list, saves it once and returns it. `AbilityMapper` is the reference.
-- A new mapper is registered in `Program.cs` and added to `Orchestrator` in four places: constructor, `ClearContext` (dependent tables first), `SetUpMappers` and the chain (after everything it looks up).
+- One mapper per entity: `Mappers/<Area>/<X>Mapper.cs : Mapper<X>`, data in through `SetUp(...)`, `MapToDb()` builds the list, saves it once and returns it. `AbilityMapper` is the reference; `PokemonMoveMapper` for a table too large for one list. Pokemon DTOs come in as an `IEnumerable`, never as a list.
+- Requesters and the answer classes are singletons. What uses the database context (mappers, `CrawlDatabase`, `Orchestrator`) is scoped, like the context; a singleton must not depend on it (`CrawlerServicesTests`).
+- A new mapper is registered in `CrawlerServices`, its table is emptied in `CrawlDatabase.BeginReplacement` (dependent tables first), and it is added to `Orchestrator` in three places: constructor, `SetUpMappers` and the chain (after everything it looks up).
 - Look entities up through `EntityFinderHelper`, English texts through `LanguageVersionHelper`, slugs through `StringHelper.Normalize`.
 - Set both the foreign key and the navigation (`GenerationId` and `Generation`).
 - Log each mapped item at Debug, the saved count at Info, a skipped item at Warn. A broken relation goes through `ExceptionHelper.LogAndThrow`.
@@ -51,6 +53,7 @@ How code is written here, and the decisions already made. When in doubt, copy th
 - Mock the context with `PokemonDbSetHelper.SetUpDbSetMock(list)`; English names with `SingleEnglishNameHelper.Generate`.
 - A mocked `DbSet` runs in memory, so it doesn't prove that a query translates to SQL. Say so in the report when a query is new.
 - The whole API: `WebApplicationFactory` with mocked repositories (`RequestLogging.Tests.cs`), or as a separate process when the console, the exit code or an unreachable database matters (`ApiProcess`).
+- The whole crawler: `Orchestrator.Tests.cs`, with `FakePokeApi` instead of the network.
 - Tests never call PokeAPI or a real database.
 
 ---

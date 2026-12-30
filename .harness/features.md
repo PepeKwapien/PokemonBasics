@@ -7,11 +7,20 @@ What exists and how it behaves, and the index of contracts. Update it in every c
 | # | Contract | Status |
 | --- | --- | --- |
 | 001 | [Reliable logging in the API and the crawler](contracts/001-logging/contract.md) | done |
+| 002 | [A crawl with low memory use that keeps the old data when it fails](contracts/002-lightweight-safe-crawl/contract.md) | done |
+| 003 | [Current Pokemon data with correct evolutions](contracts/003-current-data-and-evolutions/contract.md) | draft |
+| 004 | [Megas and other alternate forms with their kind and base](contracts/004-alternate-form-links/contract.md) | draft |
 
 ## Done
 
 ### Database from PokeAPI
-The crawler fills all tables listed in [map.md](map.md#database-tables) from PokeAPI. Rules: [crawler.md](crawler.md). Tests: `PokemonBasics.Tests/ExternalApiCrawler` (every mapper, most helpers).
+The crawler fills all tables listed in [map.md](map.md#database-tables) from PokeAPI. Rules: [crawler.md](crawler.md). How to run it, and all settings: [its README](../PokemonBasics.ExternalApiCrawler/README.md). Tests: `PokemonBasics.Tests/ExternalApiCrawler`.
+
+- All or nothing: a crawl that fails or is stopped leaves the old data, and the API answers with it until the end of a successful one.
+- PokeAPI's answers are kept as files. By default they are downloaded again; `AnswerFiles:Reuse=true` downloads only the missing ones.
+- A failed request is repeated 3 times (2, 5 and 15 seconds, longer when `Retry-After` asks).
+- Peak memory under 500 MB. It ends with a summary and an exit code.
+- **Today's PokeAPI data stops the crawl** (region "orre", some evolutions) until contract 003.
 
 ### Search by name (`GET /pokemon/search/{pokemonName}`)
 - Returns every Pokemon whose name contains the text, or is within an edit distance of 2 of it (`LevenshteinDistance < 3`). Ignores case.

@@ -2,6 +2,8 @@
 {
     public class ImageOptions
     {
+        public const string SectionName = "ImageSettings";
+
         public bool DownloadImages { get; set; }
         public bool UploadImages { get; set; }
         public string ImagesLocation { get; set; } = null!;

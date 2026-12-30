@@ -10,8 +10,11 @@ namespace PokemonBasics.ExternalApiCrawler.Mappers
 {
     public class PokemonMoveMapper : Mapper<PokemonMove>
     {
+        // Rows saved at once. A part ends with a whole pokemon, so it can be a bit larger
+        public const int PartSize = 5000;
+
         private readonly ILogger _logger;
-        private List<PokemonDto> _pokemonDtos;
+        private IEnumerable<PokemonDto> _pokemonDtos;
         private List<MoveDto> _moveDtos;
         private List<GamesDto> _gamesDtos;
 
@@ -23,9 +26,16 @@ namespace PokemonBasics.ExternalApiCrawler.Mappers
             _gamesDtos = new List<GamesDto>();
         }
 
-        public override List<PokemonMove> MapToDb()
+        // The largest table by far: it is mapped and saved part by part while the result is enumerated
+        public override IEnumerable<PokemonMove> MapToDb()
+        {
+            return MapParts().SelectMany(SavePart);
+        }
+
+        private IEnumerable<List<PokemonMove>> MapParts()
         {
             List<PokemonMove> pokemonMoves = new List<PokemonMove>();
+            int savedCount = 0;
 
             foreach (PokemonDto pokemonDto in _pokemonDtos)
             {
@@ -59,20 +69,34 @@ namespace PokemonBasics.ExternalApiCrawler.Mappers
                         _logger.Debug($"Mapped move {move.Name} for pokemon {pokemon.Name} learned by {method} in game {game.Name}");
                     } // End loop finding games
                 } // End loop finding moves
+
+                if (pokemonMoves.Count >= PartSize)
+                {
+                    yield return pokemonMoves;
+                    savedCount += pokemonMoves.Count;
+                    pokemonMoves = new List<PokemonMove>();
+                }
             } // End loop finding pokemons
 
-            _dbContext.PokemonMoves.AddRange(pokemonMoves);
-            _dbContext.SaveChanges();
-            _logger.Info($"Saved {pokemonMoves.Count} pokemon moves");
-
-            return pokemonMoves;
+            yield return pokemonMoves;
+            _logger.Info($"Saved {savedCount + pokemonMoves.Count} pokemon moves");
         }
 
-        public void SetUp(List<PokemonDto> pokemons, List<MoveDto> moves, List<GamesDto> games)
+        public void SetUp(IEnumerable<PokemonDto> pokemons, List<MoveDto> moves, List<GamesDto> games)
         {
             _pokemonDtos = pokemons;
             _moveDtos = moves;
             _gamesDtos = games;
+        }
+
+        private List<PokemonMove> SavePart(List<PokemonMove> pokemonMoves)
+        {
+            _dbContext.PokemonMoves.AddRange(pokemonMoves);
+            _dbContext.SaveChanges();
+            _dbContext.StopTracking();
+            _logger.Debug($"Saved a part with {pokemonMoves.Count} pokemon moves");
+
+            return pokemonMoves;
         }
     }
 }

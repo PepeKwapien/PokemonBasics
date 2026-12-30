@@ -46,7 +46,7 @@ What each one does exactly: [features.md](features.md). Swagger UI is at `/swagg
 
 Both applications read `LoggerSettings`: `Console` (`Enabled`, `Level`) and `File` (`Enabled`, `Level`, `Path`, `Name`, `RetainedFiles`). Levels: `Debug`, `Information`, `Warning`, `Error`; another value stops the start. A relative `Path` starts at the API's content root (the folder it is run from), or at the crawler's build output (so `Logs` in the repository root). Files are named `<Name>-<yyyyMMdd>.log`.
 
-In the API an environment variable overrides a setting: `LoggerSettings__File__Level=Warning`.
+An environment variable overrides a setting: `LoggerSettings__File__Level=Warning`.
 
 **Log files in Docker:** off by default, `docker logs pokemon-api` shows the console. To turn them on, uncomment the three places in `docker-compose.yml`: the variable `LoggerSettings__File__Enabled=true`, the service's volume and the volume at the bottom. The files are in `/app/Logs`, kept in the `pokemon-api-logs` volume when the container is recreated; `docker compose cp pokemon-api:/app/Logs ./Logs` copies them out.
 
@@ -69,6 +69,8 @@ cd PokemonBasics.API && ASPNETCORE_ENVIRONMENT=Development ASPNETCORE_URLS=http:
 Start it from the `PokemonBasics.API` folder: started elsewhere it finds no `appsettings.json` and crashes on the missing CORS policy name. The normal launch profile uses `https://localhost:7237` (what PokeWeakness calls in development) and `http://localhost:5112`.
 
 **Docker:** `PokemonBasics.API/Dockerfile`, built from the repository root, port 8080. `PokemonBasics.API/docker-compose.yml` runs the API and Postgres; its connection string, user, password and database are placeholders to fill in locally. PokeWeakness' container reaches the API as `pokemon-api:8080` over the `pokeweakness-network`.
+
+**Crawler:** `dotnet run --project PokemonBasics.ExternalApiCrawler`, from any terminal. Settings and examples: [its README](../PokemonBasics.ExternalApiCrawler/README.md).
 
 **Crawler and `dotnet ef database update`: owner only.** Both write to a real database; see the rules in [workflow.md](workflow.md#hard-rules).
 

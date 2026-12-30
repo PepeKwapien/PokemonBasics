@@ -8,8 +8,8 @@ Run from the repository root with the Bash tool, one after another (they share b
 
 | Gate | Command | Passes when |
 | --- | --- | --- |
-| Build | `DOTNET_CLI_UI_LANGUAGE=en dotnet build PokemonBasics.sln -nologo -v q --no-incremental 2>&1 \| tail -n 5` | 0 errors, **no more than 15 warnings** (baseline) |
-| Tests | `DOTNET_CLI_UI_LANGUAGE=en dotnet test PokemonBasics.sln -nologo -v q --no-build 2>&1 \| tail -n 30` | all pass (baseline: 164) |
+| Build | `DOTNET_CLI_UI_LANGUAGE=en dotnet build PokemonBasics.sln -nologo -v q --no-incremental 2>&1 \| tail -n 5` | 0 errors, **no more than 14 warnings** (baseline) |
+| Tests | `DOTNET_CLI_UI_LANGUAGE=en dotnet test PokemonBasics.sln -nologo -v q --no-build 2>&1 \| tail -n 30` | all pass (baseline: 231) |
 | Migrations | `dotnet ef migrations has-pending-model-changes --project PokemonBasics.DataAccess --startup-project PokemonBasics.API --no-build` | only when `Models` or `DataAccess` changed: "No changes have been made to the model" |
 
 - `--no-incremental` matters: an incremental build hides the warnings of projects it skips.
@@ -18,7 +18,7 @@ Run from the repository root with the Bash tool, one after another (they share b
 - When a change alters a baseline, update this file in the same change.
 - When a change touches startup, configuration or an endpoint, also start the API ([map.md](map.md#running)) and call it. Without a database only Swagger and validation answer; say what was not checked.
 
-Baselines measured on 2026-12-29, after contract 001.
+Baselines measured on 2026-12-30, after contract 002.
 
 ## Definition of done
 
@@ -57,12 +57,10 @@ Not caused by new work. A contract may fix one when it touches that area; then r
 
 | # | Area | Issue |
 | --- | --- | --- |
-| K6 | Crawler | A crawl isn't atomic: when a mapper fails, the old data is gone and the new data is partial. |
-| K7 | Crawler | `RequesterHelper.Get` doesn't check the HTTP status and doesn't retry, so one error answer fails the crawl or gives a DTO full of nulls. |
 | K8 | Crawler | `FindRegionalFormsInSpecies` can return null elements. `EvolutionMapper` skips them in one branch only, and `AlternateFormMapper` assumes the default form exists: elsewhere a skipped Pokemon causes a `NullReferenceException`. |
 | K9 | API | `random` returns entities instead of a DTO and has no upper limit on `size`. |
 | K10 | API | Repositories load whole tables and filter in memory (`AsEnumerable`), on every request. |
-| K12 | Build | 15 nullable warnings, each at a place where a null is really possible: a missing English name (4 mappers), `FindGameBySimpleName` without a match (2), a missing species (2), an unknown type, a missing CORS setting (3), and K7 and K8 (3). Fix them by handling the null, not with `!`. |
-| K13 | Tests | No tests for the requesters, `Orchestrator`, `ImageManager` or the crawler's `Program`. |
+| K12 | Build | 14 nullable warnings, each at a place where a null is really possible: a missing English name (4 mappers), `FindGameBySimpleName` without a match (2), a missing species (2), an unknown type, a missing CORS setting (3), the answer of Imgur, and K8. Fix them by handling the null, not with `!`. |
+| K13 | Tests | No tests for `ImageManager`. `CrawlDatabaseTests` checks the commands of `CrawlDatabase` only: rollback, locks and `CheckConnection` against a real Postgres have no test. |
 | K14 | CI | No pipeline; gates run locally only. |
 | K15 | Security | A custom Postgres password was committed in `DataAccess/App.config` (4bee3fa) and `PokemonAPI/docker-compose.yml` (b3f9726) and replaced by a placeholder in 5fcab10. It is still in the history of `origin/main`: treat it as leaked and change it wherever it is used. |
