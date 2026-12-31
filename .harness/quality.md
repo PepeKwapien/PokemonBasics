@@ -9,7 +9,7 @@ Run from the repository root with the Bash tool, one after another (they share b
 | Gate | Command | Passes when |
 | --- | --- | --- |
 | Build | `DOTNET_CLI_UI_LANGUAGE=en dotnet build PokemonBasics.sln -nologo -v q --no-incremental 2>&1 \| tail -n 5` | 0 errors, **no more than 13 warnings** (baseline) |
-| Tests | `DOTNET_CLI_UI_LANGUAGE=en dotnet test PokemonBasics.sln -nologo -v q --no-build 2>&1 \| tail -n 30` | all pass (baseline: 271) |
+| Tests | `DOTNET_CLI_UI_LANGUAGE=en dotnet test PokemonBasics.sln -nologo -v q --no-build 2>&1 \| tail -n 30` | all pass (baseline: 304) |
 | Migrations | `dotnet ef migrations has-pending-model-changes --project PokemonBasics.DataAccess --startup-project PokemonBasics.API --no-build` | only when `Models` or `DataAccess` changed: "No changes have been made to the model" |
 
 - `--no-incremental` matters: an incremental build hides the warnings of projects it skips.
@@ -18,7 +18,7 @@ Run from the repository root with the Bash tool, one after another (they share b
 - When a change alters a baseline, update this file in the same change.
 - When a change touches startup, configuration or an endpoint, also start the API ([map.md](map.md#running)) and call it. Without a database only Swagger and validation answer; say what was not checked.
 
-Baselines measured on 2026-12-31, after contract 003.
+Baselines measured on 2026-12-31, after contract 004.
 
 ## Definition of done
 
@@ -57,7 +57,6 @@ Not caused by new work. A contract may fix one when it touches that area; then r
 
 | # | Area | Issue |
 | --- | --- | --- |
-| K8 | Crawler | `AlternateFormMapper` assumes that the default form exists: when it was skipped (a Pokemon without types), a `NullReferenceException` stops the crawl. |
 | K9 | API | `random` returns entities instead of a DTO and has no upper limit on `size`. |
 | K10 | API | Repositories load whole tables and filter in memory (`AsEnumerable`), on every request. |
 | K12 | Build | 13 nullable warnings, each at a place where a null is really possible: a missing English name (4 mappers), `FindGameBySimpleName` without a match (2), a missing species (2), an unknown type, a missing CORS setting (3) and the answer of Imgur. Fix them by handling the null, not with `!`. |

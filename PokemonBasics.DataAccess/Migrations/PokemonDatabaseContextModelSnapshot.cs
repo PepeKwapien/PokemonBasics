@@ -347,13 +347,27 @@ namespace PokemonBasics.DataAccess.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("ChangesFromId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
                     b.Property<Guid>("OriginalId")
                         .HasColumnType("uuid");
+
+                    b.Property<string>("Region")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
 
                     b.Property<Guid>("VariantId")
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ChangesFromId");
 
                     b.HasIndex("OriginalId");
 
@@ -783,6 +797,11 @@ namespace PokemonBasics.DataAccess.Migrations
 
             modelBuilder.Entity("PokemonBasics.Models.Pokemons.AlternateForm", b =>
                 {
+                    b.HasOne("PokemonBasics.Models.Pokemons.Pokemon", "ChangesFrom")
+                        .WithMany()
+                        .HasForeignKey("ChangesFromId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
                     b.HasOne("PokemonBasics.Models.Pokemons.Pokemon", "Original")
                         .WithMany()
                         .HasForeignKey("OriginalId")
@@ -794,6 +813,8 @@ namespace PokemonBasics.DataAccess.Migrations
                         .HasForeignKey("VariantId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
+
+                    b.Navigation("ChangesFrom");
 
                     b.Navigation("Original");
 

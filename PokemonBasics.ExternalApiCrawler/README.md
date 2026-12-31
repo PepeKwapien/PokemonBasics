@@ -87,7 +87,7 @@ The lines before it list every table with its number of rows, and after it what 
 [WRN]   Evolution of phione into manaphy: PokeAPI gives no details
 ```
 
-A skipped link doesn't fail the crawl: everything else is saved. Phione is expected, because it doesn't evolve in the games. The other reasons: a form, a Pokemon or a region that PokeAPI names and the crawler can't find.
+A skipped link doesn't fail the crawl: everything else is saved. Phione is expected, because it doesn't evolve in the games. The other reasons: a form, a Pokemon or a region that PokeAPI names and the crawler can't find, and a mega or Gigantamax form (`Pokemon that ... changes from`) for which it isn't certain which Pokemon it changes from. Such a form is saved without that Pokemon. When you know it, add it to `AlternateForms:ChangesFrom` (see [Settings](#settings)). A line `Exception ... in the settings` means that the form named there is no mega or Gigantamax form of PokeAPI, most likely a typo: the exception did nothing, so the form it was meant for may be linked to the wrong Pokemon. Correct the name and crawl again.
 
 The exit code is 0 after a success and another number after a failure: `echo %ERRORLEVEL%` in cmd, `$LASTEXITCODE` in PowerShell, `echo $?` in bash.
 
@@ -148,6 +148,8 @@ The defaults are in [Config/appsettings.json](Config/appsettings.json). Every se
 | `ExternalApiSettings:PokemonPath` | Path of the Pokemon | `pokemon` | |
 | `ExternalApiSettings:PokemonSpeciesPath` | Path of the species | `pokemon-species` | |
 | `ExternalApiSettings:EvolutionChainPath` | Path of the evolutions | `evolution-chain` | |
+| `AlternateForms:ChangesFrom:floette-mega` | The Pokemon this mega changes from, because the names don't show it. Both are names of PokeAPI, in lower case; a name that doesn't fit is listed at the end of the crawl. For another mega or Gigantamax form, add a line to `Config/appsettings.json`: an argument can only change the ones that are there | `floette-eternal` | A Pokemon of the same species that isn't a mega or Gigantamax form |
+| `AlternateForms:ChangesFrom:zygarde-mega` | | `zygarde-complete` | |
 | `ImageSettings:DownloadImages` | Not used: downloading and uploading images is switched off in the code, so none of the `ImageSettings` has an effect | `false` | `true`, `false` |
 | `ImageSettings:UploadImages` | Not used | `false` | `true`, `false` |
 | `ImageSettings:ImagesLocation` | Not used | `../../../../Images` | A path |

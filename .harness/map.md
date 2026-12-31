@@ -54,7 +54,7 @@ An environment variable overrides a setting: `LoggerSettings__File__Level=Warnin
 
 `Pokemons`, `Types`, `DamageMultipliers`, `Abilities`, `PokemonAbilities`, `Moves`, `PokemonMoves`, `Evolutions`, `AlternateForms`, `Pokedexes`, `PokemonEntries`, `Games`, `GameVersions`, `Generations`, `Pokeballs`, plus EF's join tables (games ↔ pokedexes, generations ↔ pokeballs).
 
-Migrations, written for **Postgres**: `20250206221023_Init`, `20261230233150_CurrentEvolutionsAndAbilitySlug` (contract 003).
+Migrations, written for **Postgres**: `20250206221023_Init`, `20261230233150_CurrentEvolutionsAndAbilitySlug` (contract 003), `20261231105938_AlternateFormKinds` (contract 004).
 
 ## Running
 

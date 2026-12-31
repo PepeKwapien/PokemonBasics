@@ -78,6 +78,16 @@ namespace PokemonBasics.DataAccess
                 .HasForeignKey(af => af.VariantId)
                 .OnDelete(DeleteBehavior.NoAction);
 
+            modelBuilder.Entity<AlternateForm>()
+                .HasOne(af => af.ChangesFrom)
+                .WithMany()
+                .HasForeignKey(af => af.ChangesFromId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            modelBuilder.Entity<AlternateForm>()
+                .Property(af => af.Kind)
+                .HasConversion<string>();
+
             modelBuilder.Entity<Evolution>()
                .HasOne(ev => ev.Pokemon)
                .WithMany()

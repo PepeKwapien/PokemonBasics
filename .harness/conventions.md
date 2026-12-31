@@ -13,11 +13,12 @@ How code is written here, and the decisions already made. When in doubt, copy th
 - Comments explain why: a PokeAPI quirk, an exception to a rule.
 - No new NuGet package without a reason in the developer report. Keep all projects on the same EF Core version.
 - No magic literals: a value that names something elsewhere (a configuration section, a connection string) or needs an explanation is a constant next to its owner. An options class holds its section as `SectionName`.
+- **A typo must not go unnoticed** (owner, contract 004). A small fixed set of words the code looks for is an enum (`FormNamePart`), with a test that finds each in the real data. Names that are data, like those of Pokemon in the settings, can't be an enum: check them against PokeAPI's answers and report one that isn't there (`AlternateFormMapper.ListUnusedExceptions`).
 - No secrets in committed files. Local connection strings stay local.
 
 ## Crawler
 
-- One requester per PokeAPI resource: `Requesters/<Area>/I<X>Requester.cs` + `<X>Requester.cs`, `<X>Requester : Requester<TDto>, I<X>Requester`. The base class has the `IAnswerStore` (the only way to an answer) and the options. `PokemonsRequester` is the reference; `GamesRequester` for one that combines resources.
+- One requester per PokeAPI resource: `Requesters/<Area>/I<X>Requester.cs` + `<X>Requester.cs`, `<X>Requester : Requester<TDto>, I<X>Requester`. The base class has the `IAnswerStore` (the only way to an answer) and the options. `PokemonsRequester` is the reference; `GamesRequester` for one that combines resources, `PokemonFormsRequester` for one that needs what another has fetched.
 - Paths and ids of PokeAPI go in `ExternalApiOptions` and `appsettings.json`, never inline. Every setting is also in the table of the crawler's README.
 - DTOs mirror the JSON exactly: snake_case names, only the fields that are used, marked `IDto`; nested shapes in `DTOs/SubObjects/`.
 - One mapper per entity: `Mappers/<Area>/<X>Mapper.cs : Mapper<X>`, data in through `SetUp(...)`, `MapToDb()` builds the list, saves it once and returns it. `AbilityMapper` is the reference; `PokemonMoveMapper` for a table too large for one list. Pokemon DTOs come in as an `IEnumerable`, never as a list.
@@ -51,7 +52,7 @@ How code is written here, and the decisions already made. When in doubt, copy th
 - `PokemonBasics.Tests/<Project>/<Folder>/<Class>.Tests.cs`, class `<Class>Tests`, `[TestInitialize]` for shared data, Arrange / Act / Assert comments.
 - Names say the behavior, optionally after the method: `MapsCorrectlyOverWorldEffect`, `FindPokemonByName_ThrowsIf...`.
 - Mock the context with `PokemonDbSetHelper.SetUpDbSetMock(list)`; English names with `SingleEnglishNameHelper.Generate`.
-- Real PokeAPI answers, cut down, are in `TestData/PokeApi` (all evolution chains, species, Pokemon with their forms, types and games). Load them with `PokeApiTestData.Load`.
+- Real PokeAPI answers, cut down, are in `TestData/PokeApi` (all evolution chains, species, Pokemon with their forms, the forms of non-default varieties, types and games). Load them with `PokeApiTestData.Load`.
 - A new DTO field is tested from JSON at least once (`PokemonMoveMapperTests.MapsHowAMoveIsLearned_FromAnAnswerOfPokeApi`): a wrong name gives a null without an error, and a test that fills the DTO itself doesn't notice.
 - A mocked `DbSet` runs in memory, so it doesn't prove that a query translates to SQL. Say so in the report when a query is new.
 - The whole API: `WebApplicationFactory` with mocked repositories (`RequestLogging.Tests.cs`), or as a separate process when the console, the exit code or an unreachable database matters (`ApiProcess`).

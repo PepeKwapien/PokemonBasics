@@ -321,7 +321,7 @@ namespace PokemonBasics.Tests.ExternalApiCrawler.Mappers
         public void FormThatTwoPokemonHave_IsSkipped()
         {
             // Arrange
-            _pokemonDtos.Single(pokemon => pokemon.name == "golem").forms = new[] { new Name { name = "golem" }, new Name { name = "golem-alola" } };
+            _pokemonDtos.Single(pokemon => pokemon.name == "golem").forms = new[] { new NameWithUrl { name = "golem" }, new NameWithUrl { name = "golem-alola" } };
 
             // Act
             List<Evolution> result = Map(FindChain("geodude"));
@@ -407,7 +407,7 @@ namespace PokemonBasics.Tests.ExternalApiCrawler.Mappers
             });
 
             List<PokemonDto> pokemonDtos = varieties
-                .Select(variety => new PokemonDto { name = variety, species = new Name { name = name }, forms = new[] { new Name { name = variety } } })
+                .Select(variety => new PokemonDto { name = variety, species = new Name { name = name }, forms = new[] { new NameWithUrl { name = variety } } })
                 .ToList();
             _pokemonDtos.AddRange(pokemonDtos);
             _pokemons.AddRange(CreatePokemons(pokemonDtos));

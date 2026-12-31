@@ -13,7 +13,9 @@ using Npgsql;
 using PokemonBasics.DataAccess;
 using PokemonBasics.ExternalApiCrawler;
 using PokemonBasics.ExternalApiCrawler.Database;
+using PokemonBasics.ExternalApiCrawler.Options;
 using PokemonBasics.Logger;
+using PokemonBasics.Models.Enums;
 using PokemonBasics.Models.Pokemons;
 using PokemonBasics.Models.Types;
 using PokemonBasics.Tests.TestHelpers;
@@ -110,6 +112,19 @@ namespace PokemonBasics.Tests.ExternalApiCrawler.Orchestrator
                 },
                 _log.SkipLast(1).TakeLast(3).ToArray());
             StringAssert.StartsWith(_log.Last(), "INF The crawl succeeded");
+        }
+
+        [TestMethod]
+        public async Task ExceptionsOfTheSettingsForFormsPokeApiDoesNotHave_AreListedAtTheEnd()
+        {
+            // Act
+            bool result = await Start(keepFormExceptions: true);
+
+            // Assert
+            Assert.IsTrue(result);
+            CollectionAssert.Contains(_log, "WRN Skipped links: 2");
+            Assert.IsTrue(_log.Any(message => message.StartsWith("WRN   Exception floette-mega from floette-eternal in the settings")));
+            Assert.IsTrue(_log.Any(message => message.StartsWith("WRN   Exception zygarde-mega from zygarde-complete in the settings")));
         }
 
         [TestMethod]
@@ -304,6 +319,52 @@ namespace PokemonBasics.Tests.ExternalApiCrawler.Orchestrator
             Assert.IsFalse(_log.Any(message => message.StartsWith("WRN") && message.Contains("downloaded")));
         }
 
+        [TestMethod]
+        public async Task FormsOfTheDownloadedPokemon_DecideTheKindOfAnAlternateForm()
+        {
+            // Arrange. The table has the two Pokemon already, because the mocked one doesn't keep what the mapper saves
+            _pokeApi
+                .AnswerList("pokemon", "359", "10057")
+                .Answer("pokemon/359", """{"name":"absol","is_default":true,"types":[],"moves":[],"abilities":[],"species":{"name":"absol"},"forms":[{"name":"absol"}]}""")
+                .Answer("pokemon/10057", $$"""
+                    {"name":"absol-mega","is_default":false,"types":[],"moves":[],"abilities":[],"species":{"name":"absol"},
+                    "forms":[{"name":"absol-mega","url":"{{FakePokeApi.BaseUrl}}pokemon-form/10089/"}]}
+                    """)
+                .Answer("pokemon-form/10089", """{"name":"absol-mega","form_name":"mega","is_mega":true,"pokemon":{"name":"absol-mega"}}""")
+                .AnswerList("pokemon-species", "359")
+                .Answer("pokemon-species/359", """
+                    {"name":"absol","varieties":[{"is_default":true,"pokemon":{"name":"absol"}},{"is_default":false,"pokemon":{"name":"absol-mega"}}]}
+                    """);
+            SetUpTable(context => context.Pokemons, new Pokemon { Name = "Absol" }, new Pokemon { Name = "Absol Mega" });
+            List<AlternateForm> saved = new();
+            Mock.Get(_context.Object.AlternateForms).Setup(set => set.AddRange(It.IsAny<IEnumerable<AlternateForm>>())).Callback<IEnumerable<AlternateForm>>(saved.AddRange);
+
+            // Act
+            bool result = await Start();
+
+            // Assert
+            Assert.IsTrue(result);
+            Assert.AreEqual(AlternateFormKind.Mega, saved.Single().Kind);
+            Assert.AreEqual("Absol", saved.Single().ChangesFrom!.Name);
+        }
+
+        [TestMethod]
+        public async Task FailedDownloadOfAForm_DoesNotTouchTheTables()
+        {
+            // Arrange. There is no answer for the form
+            _pokeApi
+                .AnswerList("pokemon", "10057")
+                .Answer("pokemon/10057", $$"""{"name":"absol-mega","is_default":false,"forms":[{"name":"absol-mega","url":"{{FakePokeApi.BaseUrl}}pokemon-form/10089/"}]}""");
+
+            // Act
+            bool result = await Start();
+
+            // Assert
+            Assert.IsFalse(result);
+            _database.Verify(database => database.BeginReplacement(), Times.Never);
+            AssertOldDataWasKept($"{FakePokeApi.BaseUrl}pokemon-form/10089/");
+        }
+
         private void AnswerWithTwoSkippedLinks()
         {
             _pokeApi
@@ -315,12 +376,20 @@ namespace PokemonBasics.Tests.ExternalApiCrawler.Orchestrator
                     """);
         }
 
-        private async Task<bool> Start()
+        private async Task<bool> Start(bool keepFormExceptions = false)
         {
             IConfiguration config = CrawlerConfiguration.Create(new[] { $"--AnswerFiles:Path={_folder.Path}" });
 
             using ServiceProvider services = new ServiceCollection()
                 .AddCrawler(config, _logger.Object)
+                .PostConfigure<AlternateFormOptions>(options =>
+                {
+                    // The fake PokeAPI doesn't have the forms the settings name, so each would be in the list of skipped links
+                    if (!keepFormExceptions)
+                    {
+                        options.ChangesFrom.Clear();
+                    }
+                })
                 .AddSingleton<IHttpClientFactory>(_pokeApi)
                 .AddSingleton<TimeProvider>(new InstantTimeProvider())
                 .AddSingleton(_database.Object)

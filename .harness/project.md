@@ -43,7 +43,8 @@ Use these terms in code, contracts and reports.
 | Mapper | Turns DTO collections into one kind of entity and saves them. |
 | Orchestrator | Runs the requesters, empties the database, then runs the mappers in order, the last two in one transaction. |
 | Species / variety | PokeAPI terms. A species (`darmanitan`) has one or more varieties (`darmanitan-galar-standard`); each variety with a type becomes one `Pokemon` row. |
-| Alternate form | A non-default variety of a species, linked to the default one (`AlternateForm`): regional forms, megas, gmax and others. |
+| Alternate form | A non-default variety of a species, linked to the default one (`AlternateForm`). It has a kind: Mega, Gigantamax, Regional, Totem or Other. |
+| Changes from | The Pokemon that turns into a mega or Gigantamax form (`AlternateForm.ChangesFrom`). Not always the default one: Tatsugiri Droopy Mega changes from Tatsugiri Droopy. |
 | Game / game version | A PokeAPI version group ("Red & Blue") is a `Game`; each cartridge in it ("Red") is a `GameVersion`. |
 | Pokedex entry | A Pokemon's number in one pokedex (`PokemonEntry`). The number the API returns is the one in the "National" pokedex. |
 | Damage multiplier | How much damage an attacking `Type` does `Against` a defending type: 0, 0.5 or 2. A missing row means 1. |

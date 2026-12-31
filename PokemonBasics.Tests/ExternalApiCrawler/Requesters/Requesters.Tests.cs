@@ -11,7 +11,7 @@ using PokemonBasics.Tests.TestHelpers;
 
 namespace PokemonBasics.Tests.ExternalApiCrawler.Requesters
 {
-    // The two requesters that combine resources
+    // The requesters that combine resources
     [TestClass]
     public class RequestersTests
     {
@@ -77,6 +77,29 @@ namespace PokemonBasics.Tests.ExternalApiCrawler.Requesters
 
             // Assert
             CollectionAssert.AreEqual(new[] { "master-ball", "ultra-ball", "heavy-ball" }, result.Select(pokeball => pokeball.name).ToArray());
+        }
+
+        [TestMethod]
+        public async Task Forms_AreFetchedOnlyForPokemonThatAreNotTheDefault()
+        {
+            // Arrange
+            _pokeApi
+                .AnswerList("pokemon", "359", "10057", "10307")
+                .Answer("pokemon/359", $$"""{"name":"absol","is_default":true,"forms":[{"name":"absol","url":"{{FakePokeApi.BaseUrl}}pokemon-form/359/"}]}""")
+                .Answer("pokemon/10057", $$"""{"name":"absol-mega","is_default":false,"forms":[{"name":"absol-mega","url":"{{FakePokeApi.BaseUrl}}pokemon-form/10089/"}]}""")
+                .Answer("pokemon/10307", $$"""{"name":"absol-mega-z","is_default":false,"forms":[{"name":"absol-mega-z","url":"{{FakePokeApi.BaseUrl}}pokemon-form/10532/"}]}""")
+                .Answer("pokemon-form/10089", """{"name":"absol-mega","form_name":"mega","is_mega":true,"pokemon":{"name":"absol-mega"}}""")
+                .Answer("pokemon-form/10532", """{"name":"absol-mega-z","form_name":"mega-z","is_mega":true,"pokemon":{"name":"absol-mega-z"}}""");
+            var pokemons = await _store.GetCollectionFromRestfulPoint<PokemonDto>("pokemon");
+
+            // Act
+            PokemonFormDto[] result = (await new PokemonFormsRequester(_store).GetCollection(pokemons)).ToArray();
+
+            // Assert
+            CollectionAssert.AreEqual(new[] { "absol-mega", "absol-mega-z" }, result.Select(form => form.name).ToArray());
+            CollectionAssert.AreEqual(new[] { "mega", "mega-z" }, result.Select(form => form.form_name).ToArray());
+            Assert.IsTrue(result.All(form => form.is_mega && form.pokemon.name == form.name));
+            CollectionAssert.DoesNotContain(_pokeApi.Requests, "pokemon-form/359");
         }
     }
 }

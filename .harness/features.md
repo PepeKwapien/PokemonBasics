@@ -9,7 +9,7 @@ What exists and how it behaves, and the index of contracts. Update it in every c
 | 001 | [Reliable logging in the API and the crawler](contracts/001-logging/contract.md) | done |
 | 002 | [A crawl with low memory use that keeps the old data when it fails](contracts/002-lightweight-safe-crawl/contract.md) | done |
 | 003 | [Current Pokemon data with correct evolutions](contracts/003-current-data-and-evolutions/contract.md) | done |
-| 004 | [Megas and other alternate forms with their kind and base](contracts/004-alternate-form-links/contract.md) | draft |
+| 004 | [Megas and other alternate forms with their kind and base](contracts/004-alternate-form-links/contract.md) | done |
 
 ## Done
 
@@ -21,6 +21,7 @@ The crawler fills all tables listed in [map.md](map.md#database-tables) from Pok
 - A failed request is repeated 3 times (2, 5 and 15 seconds, longer when `Retry-After` asks).
 - Peak memory under 500 MB. It ends with a summary and an exit code.
 - Evolutions link exactly the forms PokeAPI names, one row per method, with all its conditions and its game.
+- Every alternate form has its kind (Mega, Gigantamax, Regional, Totem, Other), a regional one its region, and a mega or Gigantamax form the Pokemon it changes from.
 - What can't be linked with certainty is skipped, and listed at the end of the crawl.
 - Each move of a Pokemon has its game, its level and how it is learned (level up, machine, egg and others).
 - Types that no Pokemon and no move has (Stellar, "???") aren't saved.
@@ -51,4 +52,4 @@ The crawler fills all tables listed in [map.md](map.md#database-tables) from Pok
 
 ## In the database, but not served by the API
 
-Evolutions, moves and how they are learned, alternate forms, pokedexes other than the national number, games and versions, generations, pokeballs, shiny sprites, height, weight, habitat, egg groups, legendary / mythical / baby flags, hidden abilities, overworld effects.
+Evolutions, moves and how they are learned, alternate forms with their kind, pokedexes other than the national number, games and versions, generations, pokeballs, shiny sprites, height, weight, habitat, egg groups, legendary / mythical / baby flags, hidden abilities, overworld effects.

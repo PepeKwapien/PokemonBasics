@@ -27,6 +27,7 @@ namespace PokemonBasics.ExternalApiCrawler
             serviceCollection
                 .Configure<ExternalApiOptions>(config.GetRequiredSection(ExternalApiOptions.SectionName))
                 .Configure<AnswerFilesOptions>(config.GetRequiredSection(AnswerFilesOptions.SectionName))
+                .Configure<AlternateFormOptions>(config.GetRequiredSection(AlternateFormOptions.SectionName))
                 .Configure<ImageOptions>(config.GetRequiredSection(ImageOptions.SectionName));
 
             // DbContext. It is scoped, so everything that uses it has to be scoped too
@@ -61,6 +62,7 @@ namespace PokemonBasics.ExternalApiCrawler
                 .AddSingleton<IGamesRequester, GamesRequester>()
                 .AddSingleton<IPokedexesRequester, PokedexesRequester>()
                 .AddSingleton<IPokemonsRequester, PokemonsRequester>()
+                .AddSingleton<IPokemonFormsRequester, PokemonFormsRequester>()
                 .AddSingleton<IPokemonSpeciesRequester, PokemonSpeciesRequester>()
                 .AddSingleton<IEvolutionsRequester, EvolutionsRequester>();
 

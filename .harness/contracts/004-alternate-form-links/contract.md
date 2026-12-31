@@ -1,7 +1,7 @@
 ---
 id: 004
 title: Megas and other alternate forms with their kind and base
-status: draft  # draft | ready | in-development | in-review | in-testing | done | blocked
+status: done # draft | ready | in-development | in-review | in-testing | done | blocked
 ---
 
 # Megas and other alternate forms with their kind and base
@@ -72,7 +72,7 @@ The tests use real PokeAPI answers, cut down to the needed fields.
 
 **All forms**
 
-- **AC16** (R1–R6). Given all species of PokeAPI, when they are mapped without a database, then every non-default variety has one row and no mega or Gigantamax form lacks the Pokemon it changes from. *On 2026-12-29: 326 rows: 97 Mega, 34 Gigantamax, 58 Regional, 12 Totem, 125 Other.*
+- **AC16** (R1–R6). Given all species of PokeAPI, when they are mapped without a database, then every non-default variety has one row and no mega or Gigantamax form lacks the Pokemon it changes from. _On 2026-12-29: 326 rows: 97 Mega, 34 Gigantamax, 58 Regional, 12 Totem, 125 Other._
 
 ## Business rules and edge cases
 
@@ -123,3 +123,6 @@ Not blocking. The owner confirms these defaults by setting the status to `ready`
 ## Changes
 
 - 2026-12-30: the owner allowed a throwaway Postgres in Docker for the agents. Added the section about it.
+- 2026-12-31: owner's feedback after the review: "I would like the name forms to be encapsulated in some sort of enum and not just magical strings that can have typos in future". Added:
+  - **R8.** The words of PokeAPI's form names that decide a kind (`gmax`, `totem`, `cap`) are an enum. An exception in the configuration for a form that is no mega or Gigantamax form of PokeAPI is logged as a warning and is in the list at the end of the crawl.
+  - **AC17** (R8). Given an exception whose form has a typo (`floete-mega`), when the forms are mapped, then the list names the exception. Given the exceptions of the settings file and all forms of PokeAPI, then the list is empty.

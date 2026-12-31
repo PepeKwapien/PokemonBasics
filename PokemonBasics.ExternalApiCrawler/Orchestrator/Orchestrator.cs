@@ -24,6 +24,7 @@ namespace PokemonBasics.ExternalApiCrawler
         private readonly IPokemonsRequester _pokemonsRequester;
         private readonly IPokemonAbilitiesRequester _pokemonAbilitiesRequester;
         private readonly IPokemonMovesRequester _pokemonMovesRequester;
+        private readonly IPokemonFormsRequester _pokemonFormsRequester;
         private readonly IPokemonSpeciesRequester _pokemonSpeciesRequester;
         private readonly IPokemonTypesRequester _pokemonTypesRequester;
         private readonly AbilityMapper _abilityMapper;
@@ -54,6 +55,7 @@ namespace PokemonBasics.ExternalApiCrawler
         private IEnumerable<PokemonDto> _pokemonDtos;
         private List<AbilityDto> _pokemonAbilitiesDtos;
         private List<MoveDto> _pokemonMovesDtos;
+        private List<PokemonFormDto> _pokemonFormDtos;
         private List<PokemonSpeciesDto> _pokemonSpeciesDtos;
         private List<PokemonTypeDto> _pokemonTypesDtos;
         #endregion
@@ -68,6 +70,7 @@ namespace PokemonBasics.ExternalApiCrawler
             IPokemonsRequester pokemonsRequester,
             IPokemonAbilitiesRequester pokemonAbilitiesRequester,
             IPokemonMovesRequester pokemonMovesRequester,
+            IPokemonFormsRequester pokemonFormsRequester,
             IPokemonSpeciesRequester pokemonSpeciesRequester,
             IPokemonTypesRequester pokemonTypesRequester,
             AbilityMapper abilityMapper,
@@ -99,6 +102,7 @@ namespace PokemonBasics.ExternalApiCrawler
             _pokemonsRequester = pokemonsRequester;
             _pokemonAbilitiesRequester = pokemonAbilitiesRequester;
             _pokemonMovesRequester = pokemonMovesRequester;
+            _pokemonFormsRequester = pokemonFormsRequester;
             _pokemonSpeciesRequester = pokemonSpeciesRequester;
             _pokemonTypesRequester = pokemonTypesRequester;
             _abilityMapper = abilityMapper;
@@ -128,6 +132,7 @@ namespace PokemonBasics.ExternalApiCrawler
             _pokemonDtos = new List<PokemonDto>();
             _pokemonAbilitiesDtos = new List<AbilityDto>();
             _pokemonMovesDtos = new List<MoveDto>();
+            _pokemonFormDtos = new List<PokemonFormDto>();
             _pokemonSpeciesDtos = new List<PokemonSpeciesDto>();
             _pokemonTypesDtos = new List<PokemonTypeDto>();
             #endregion
@@ -223,6 +228,9 @@ namespace PokemonBasics.ExternalApiCrawler
             _pokemonMovesDtos = (await pokemonMovesTask).ToList();
             _pokemonSpeciesDtos = (await pokemonSpeciesTask).ToList();
             _pokemonTypesDtos = (await pokemonTypesTask).ToList();
+
+            // Only the answers of the Pokemon say which forms are needed
+            _pokemonFormDtos = (await _pokemonFormsRequester.GetCollection(_pokemonDtos)).ToList();
         }
 
         private void Rollback()
@@ -304,7 +312,7 @@ namespace PokemonBasics.ExternalApiCrawler
             _pokemonEntryMapper.SetUp(_pokedexDtos, _pokemonSpeciesDtos);
             _evolutionMapper.SetUp(_evolutionChainDtos, _pokemonSpeciesDtos, _pokemonDtos, _gamesDtos, _pokemonMovesDtos, _pokemonTypesDtos);
             _pokemonMapper.SetUp(_pokemonDtos, _pokemonSpeciesDtos, _generationDtos, _pokemonTypesDtos);
-            _regionalVariantMapper.SetUp(_pokemonSpeciesDtos);
+            _regionalVariantMapper.SetUp(_pokemonSpeciesDtos, _pokemonFormDtos, _gamesDtos);
             _damageMultiplierMapper.SetUp(_pokemonTypesDtos);
             _pokemonTypeMapper.SetUp(_pokemonTypesDtos);
         }

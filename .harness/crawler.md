@@ -7,7 +7,7 @@ How PokeAPI data becomes rows. Read it before touching `ExternalApiCrawler`, `Mo
 `Program.cs` reads the settings, builds the services (`CrawlerServices`) and calls `Orchestrator.Start()`. The first step that throws ends the crawl:
 
 1. **`CheckConnection`**: the connection string, the database and its tables, before anything is downloaded.
-2. **`GetDtos`**: all requesters run in parallel; each fetches its own items one at a time. When one fails, the others stop.
+2. **`GetDtos`**: all requesters run in parallel; each fetches its own items one at a time. When one fails, the others stop. The forms come after them, because the Pokemon say which ones are needed.
 3. **`SetUpMappers`**: hands each mapper the DTOs it needs. All are lists in memory, except the Pokemon.
 4. **`BeginReplacement`**: opens the transaction and empties the tables.
 5. **`ChainAndStartMappers`**: runs the mappers in order.
@@ -61,9 +61,27 @@ Each evolution detail of PokeAPI is one row (`EvolutionMapper`), so two methods 
 - `DefaultMethod` and `Game` tell methods for one pair apart (a scroll in Scarlet and Violet, a tower in the Isle of Armor). `ConditionExpression` is PokeAPI's own text; `Chance` is its percentage.
 - **Some rows are equal except for their id**, because PokeAPI has one detail per cosmetic form and these forms belong to one Pokemon (Scatterbug into Spewpa: 20 rows). Whoever shows evolutions must merge equal rows.
 
+## Alternate forms
+
+One row per non-default variety (`AlternateFormMapper`), always linked to the default one (`Original`). The kind comes from the variety's only `pokemon-form`, in this order:
+
+1. `Mega`: PokeAPI marks the form with `is_mega`.
+2. `Gigantamax`: the word `gmax` in the form's name.
+3. `Totem`: `totem` in it.
+4. `Regional`: it starts with a region of any game, but doesn't end with `-cap` (`alola-cap` is a Pikachu with a cap).
+5. `Other`: all the rest, also Primal, fusions and costumes.
+
+- The words `gmax`, `totem` and `cap` are the enum `FormNamePart`, whose values are spelled as PokeAPI does. A test looks for each in the real forms.
+- `Region` is text, like the one of an evolution, so a new region needs no change in `Regions`.
+- `ChangesFrom` is only for Mega and Gigantamax: the exception in `AlternateForms:ChangesFrom`, or the longest name of the species that the form's name starts with, or the only other Pokemon. Mega and Gigantamax forms are never the answer. When nothing fits, it is null and in the list of skipped links.
+- **An exception is needed when the name leads to the wrong Pokemon**, not only when it leads to none: `floette-mega` starts with `floette`, but changes from `floette-eternal`. Check this when PokeAPI adds megas.
+- Both names of an exception are checked: a form that is no mega or Gigantamax form of PokeAPI, or a Pokemon that isn't another one of the species, is in the list of skipped links.
+- `is_default` of a form doesn't help: the builds of Koraidon and the modes of Miraidon have no default form.
+- A mega is never an `Evolution` row.
+
 ## Skipped links
 
-A link that can't be made with certainty is skipped, never made to another Pokemon: `SkippedLinks.Add` logs the warning, and the list is at the end of the crawl. Evolutions and regions use it. Today it has one line: Phione into Manaphy, which PokeAPI lists without details and which isn't an evolution in the games.
+A link that can't be made with certainty is skipped, never made to another Pokemon: `SkippedLinks.Add` logs the warning, and the list is at the end of the crawl. Evolutions, alternate forms and regions use it. An alternate form without the Pokemon it changes from is in the list, but its row is saved. Today it has one line: Phione into Manaphy, which PokeAPI lists without details and which isn't an evolution in the games.
 
 ## Configuration (`Config/appsettings.json`)
 
