@@ -10,6 +10,7 @@ using PokemonBasics.Models.Types;
 using Moq;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using PokemonBasics.Tests.TestHelpers;
 
 namespace PokemonBasics.Tests.ExternalApiCrawler.Mappers
@@ -236,7 +237,9 @@ namespace PokemonBasics.Tests.ExternalApiCrawler.Mappers
             _databaseContext.Setup(dc => dc.Pokemons).Returns(pokemons.Object);
 
             _mapper = new PokemonMapper(_databaseContext.Object, _logger.Object);
-            _mapper.SetUp(_pokemonDtos, _pokemonSpeciesDtos, _generationDtos);
+            _mapper.SetUp(_pokemonDtos, _pokemonSpeciesDtos, _generationDtos, _pokemonTypes
+                .Select(type => new PokemonTypeDto { name = type.Name.ToLower(), names = SingleEnglishNameHelper.Generate(type.Name) })
+                .ToList());
         }
 
         [TestMethod]

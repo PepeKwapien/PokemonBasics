@@ -80,7 +80,16 @@ The last line says it:
 [ERR] The crawl failed after 00:00:02 with a memory peak of 87 MB: The database can't be reached: Failed to connect to 127.0.0.1:5432. The old data was kept
 ```
 
-The lines before it list every table with its number of rows. The exit code is 0 after a success and another number after a failure: `echo %ERRORLEVEL%` in cmd, `$LASTEXITCODE` in PowerShell, `echo $?` in bash.
+The lines before it list every table with its number of rows, and after it what couldn't be linked, or `Skipped links: none`:
+
+```
+[WRN] Skipped links: 1
+[WRN]   Evolution of phione into manaphy: PokeAPI gives no details
+```
+
+A skipped link doesn't fail the crawl: everything else is saved. Phione is expected, because it doesn't evolve in the games. The other reasons: a form, a Pokemon or a region that PokeAPI names and the crawler can't find.
+
+The exit code is 0 after a success and another number after a failure: `echo %ERRORLEVEL%` in cmd, `$LASTEXITCODE` in PowerShell, `echo $?` in bash.
 
 ## When it failed
 
@@ -95,7 +104,7 @@ The last line has the reason, the log has the details. The database still has th
 | `The answer of ... isn't the expected JSON` | The same. If it stays, PokeAPI changed the answer |
 | `There is no setting ...`, `Argument number ...` | Check the argument against the table below |
 | A message about the connection, for example `57P01: terminating connection ...` | The connection to Postgres was lost while the data was being saved. Check Postgres, then run again with `--AnswerFiles:Reuse=true`: all files are there by then |
-| Anything else, for example `No enum value found for key ...` | PokeAPI has data the crawler doesn't know yet. The code needs a change. After it, run with `--AnswerFiles:Reuse=true`, without downloading everything again |
+| Anything else, for example `No dto of type ... was found` or `value too long for type ...` | PokeAPI has data the crawler can't use. The code needs a change. After it, run with `--AnswerFiles:Reuse=true`, without downloading everything again |
 
 ## Downloaded files and logs
 

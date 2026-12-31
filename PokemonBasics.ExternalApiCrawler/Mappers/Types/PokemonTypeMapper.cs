@@ -24,6 +24,13 @@ namespace PokemonBasics.ExternalApiCrawler.Mappers
             foreach (PokemonTypeDto typeDto in _pokemonTypesDto)
             {
                 string name = LanguageVersionHelper.FindEnglishVersion(typeDto.names).name;
+
+                if (!IsUsed(typeDto))
+                {
+                    _logger.Info($"Type {name} is left out, because no pokemon and no move has it");
+                    continue;
+                }
+
                 string color = TypeColorHelper.GetTypeColor(typeDto.name);
 
                 PokemonType newType = new PokemonType()
@@ -46,6 +53,12 @@ namespace PokemonBasics.ExternalApiCrawler.Mappers
         public void SetUp(List<PokemonTypeDto> pokemonTypesDto)
         {
             _pokemonTypesDto = pokemonTypesDto;
+        }
+
+        // Only these types are saved
+        public static bool IsUsed(PokemonTypeDto typeDto)
+        {
+            return typeDto.pokemon.Length > 0 || typeDto.moves.Length > 0;
         }
     }
 }

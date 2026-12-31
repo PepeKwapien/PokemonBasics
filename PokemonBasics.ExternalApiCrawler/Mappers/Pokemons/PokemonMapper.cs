@@ -14,6 +14,7 @@ namespace PokemonBasics.ExternalApiCrawler.Mappers
         private IEnumerable<PokemonDto> _pokemonDtos;
         private List<PokemonSpeciesDto> _pokemonSpeciesDtos;
         private List<GenerationDto> _generationDtos;
+        private List<PokemonTypeDto> _typeDtos;
 
         public PokemonMapper(IPokemonDatabaseContext dbContext, ILogger logger) : base(dbContext)
         {
@@ -21,6 +22,7 @@ namespace PokemonBasics.ExternalApiCrawler.Mappers
             _pokemonDtos = new List<PokemonDto>();
             _pokemonSpeciesDtos = new List<PokemonSpeciesDto>();
             _generationDtos = new List<GenerationDto>();
+            _typeDtos = new List<PokemonTypeDto>();
         }
 
         public override List<Pokemon> MapToDb()
@@ -39,11 +41,11 @@ namespace PokemonBasics.ExternalApiCrawler.Mappers
                 string genera = LanguageVersionHelper.FindEnglishVersion(pokemonSpecies.genera)?.genus ?? "-";
                 string? habitat = StringHelper.NormalizeIfNotNull(pokemonSpecies.habitat?.name);
                 string? shape = StringHelper.NormalizeIfNotNull(pokemonSpecies.shape?.name);
-                PokemonType primaryType = EntityFinderHelper.FindTypeByNameCaseInsensitive(_dbContext.Types, pokemonDto.types[0].type.name, _logger);
+                PokemonType primaryType = EntityFinderHelper.FindEntityByDtoName(_dbContext.Types, pokemonDto.types[0].type.name, _typeDtos, _logger);
                 PokemonType? secondaryType = null;
                 if (pokemonDto.types.Length > 1)
                 {
-                    secondaryType = EntityFinderHelper.FindTypeByNameCaseInsensitive(_dbContext.Types, pokemonDto.types[1].type.name, _logger);
+                    secondaryType = EntityFinderHelper.FindEntityByDtoName(_dbContext.Types, pokemonDto.types[1].type.name, _typeDtos, _logger);
                 }
 
                 int hp = FindStatValue("hp", pokemonDto.stats);
@@ -94,11 +96,12 @@ namespace PokemonBasics.ExternalApiCrawler.Mappers
             return pokemons;
         }
 
-        public void SetUp(IEnumerable<PokemonDto> pokemons, List<PokemonSpeciesDto> pokemonSpecies, List<GenerationDto> generations)
+        public void SetUp(IEnumerable<PokemonDto> pokemons, List<PokemonSpeciesDto> pokemonSpecies, List<GenerationDto> generations, List<PokemonTypeDto> types)
         {
             _pokemonDtos = pokemons;
             _pokemonSpeciesDtos = pokemonSpecies;
             _generationDtos = generations;
+            _typeDtos = types;
         }
 
         private PokemonSpeciesDto? FindMatchingPokemonSpecies(string name)

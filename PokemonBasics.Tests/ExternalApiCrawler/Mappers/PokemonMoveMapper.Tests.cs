@@ -11,6 +11,7 @@ using Moq;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using PokemonBasics.Tests.TestHelpers;
 
@@ -53,7 +54,7 @@ namespace PokemonBasics.Tests.ExternalApiCrawler.Mappers
                                 new VersionGroupDetails
                                 {
                                     level_learned_at = 16,
-                                    move_learned_method = new Name
+                                    move_learn_method = new Name
                                     {
                                         name = "tutor"
                                     },
@@ -161,6 +162,44 @@ namespace PokemonBasics.Tests.ExternalApiCrawler.Mappers
                 Assert.AreEqual(16, result[i].MinimalLevel);
                 Assert.AreEqual("Tutor", result[i].Method);   
             }
+        }
+
+        [TestMethod]
+        public void MapsHowAMoveIsLearned_FromAnAnswerOfPokeApi()
+        {
+            // Arrange. Bulbasaur, cut down. Read from JSON, because a wrong field name in the DTO gives a null without an error
+            PokemonDto bulbasaur = JsonSerializer.Deserialize<PokemonDto>("""
+                {"name":"bulbasaur","moves":[
+                    {"move":{"name":"swords-dance"},"version_group_details":[
+                        {"level_learned_at":0,"version_group":{"name":"red-blue"},"move_learn_method":{"name":"machine"}}]},
+                    {"move":{"name":"razor-leaf"},"version_group_details":[
+                        {"level_learned_at":27,"version_group":{"name":"red-blue"},"move_learn_method":{"name":"level-up"}}]}]}
+                """)!;
+            _moveDtos.Add(new MoveDto { name = "swords-dance", names = SingleEnglishNameHelper.Generate("Swords Dance") });
+            _moves.Add(new Move { Id = Guid.NewGuid(), Name = "Swords Dance" });
+            _mapper.SetUp(new[] { bulbasaur }, _moveDtos, _gamesDtos);
+
+            // Act
+            var result = _mapper.MapToDb().ToList();
+
+            // Assert
+            CollectionAssert.AreEqual(
+                new[] { "Swords Dance: Machine, 0", "Razor Leaf: Level Up, 27" },
+                result.Select(move => $"{move.Move.Name}: {move.Method}, {move.MinimalLevel}").ToArray());
+        }
+
+        [TestMethod]
+        public void MethodIsNullWhenPokeApiHasNone()
+        {
+            // Arrange
+            _pokemonDtos[0].moves[0].version_group_details[0].move_learn_method = null;
+
+            // Act
+            var result = _mapper.MapToDb().ToList();
+
+            // Assert
+            Assert.AreEqual(1, result.Count);
+            Assert.IsNull(result[0].Method);
         }
 
         [TestMethod]

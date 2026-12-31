@@ -11,6 +11,10 @@ namespace PokemonBasics.Models.Abilities
         [Required]
         [StringLength(16)]
         public string Name { get; set; } = null!;
+        // The name in PokeAPI. Unlike the English one it is unique: two abilities are called "As One"
+        [Required]
+        [StringLength(32)]
+        public string Slug { get; set; } = "";
         [Required]
         public string Effect { get; set; } = null!;
         public string? OverworldEffect { get; set; }

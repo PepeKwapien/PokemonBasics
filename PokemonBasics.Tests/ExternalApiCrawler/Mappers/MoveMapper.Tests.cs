@@ -127,7 +127,11 @@ namespace PokemonBasics.Tests.ExternalApiCrawler.Mappers
             _databaseContext.Setup(dc => dc.Moves).Returns(moves.Object);
 
             _mapper = new MoveMapper(_databaseContext.Object, _logger.Object);
-            _mapper.SetUp(_moveDtos, _generationDtos);
+            _mapper.SetUp(_moveDtos, _generationDtos, new List<PokemonTypeDto>
+            {
+                new PokemonTypeDto { name = "sight", names = SingleEnglishNameHelper.Generate("Sight") },
+                new PokemonTypeDto { name = "unknown", names = SingleEnglishNameHelper.Generate("???") }
+            });
         }
 
         [TestMethod]
@@ -154,6 +158,20 @@ namespace PokemonBasics.Tests.ExternalApiCrawler.Mappers
             Assert.AreEqual(expectedMove.SpecialEffectChance, actualMove.SpecialEffectChance);
             Assert.AreEqual(expectedMove.Target, actualMove.Target);
             Assert.AreEqual(expectedMove.GenerationId, actualMove.GenerationId);
+        }
+
+        [TestMethod]
+        public void TypeWithAnotherEnglishName_IsFound()
+        {
+            // Arrange
+            _pokemonTypes[0].Name = "???";
+            _moveDtos[0].type.name = "unknown";
+
+            // Act
+            var result = _mapper.MapToDb();
+
+            // Assert
+            Assert.AreEqual(_pokemonTypes[0], result[0].Type);
         }
     }
 }

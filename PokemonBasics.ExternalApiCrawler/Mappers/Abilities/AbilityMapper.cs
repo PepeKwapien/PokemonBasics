@@ -34,6 +34,7 @@ namespace PokemonBasics.ExternalApiCrawler.Mappers
                 abilities.Add(new Ability
                 {
                     Name = name,
+                    Slug = abilityDto.name,
                     GenerationId = generation.Id,
                     Generation = generation,
                     Effect = effectEntriesInBattleAndOverworld[0],

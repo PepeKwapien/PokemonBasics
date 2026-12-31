@@ -2,7 +2,7 @@
 using PokemonBasics.ExternalApiCrawler.DTOs;
 using PokemonBasics.ExternalApiCrawler.Helpers;
 using PokemonBasics.Logger;
-using Microsoft.EntityFrameworkCore;
+using PokemonBasics.Models.Games;
 using PokemonBasics.Models.Moves;
 using PokemonBasics.Models.Pokemons;
 using PokemonBasics.Models.Types;
@@ -12,43 +12,36 @@ namespace PokemonBasics.ExternalApiCrawler.Mappers
     public class EvolutionMapper : Mapper<Evolution>
     {
         private readonly ILogger _logger;
-        private List<PokemonSpeciesDto> _speciesDtos;
+        private readonly SkippedLinks _skippedLinks;
         private List<EvolutionChainDto> _evolutionChainDtos;
+        private List<PokemonSpeciesDto> _speciesDtos;
+        private IEnumerable<PokemonDto> _pokemonDtos;
+        private List<GamesDto> _gamesDtos;
         private List<MoveDto> _moveDtos;
-        private string[] _exceptionSpeciesEvolutions; // Insanely annoying that I have to do it this way
-        private string[] _exceptionSpeciesDetails; // Insanely annoying that I have to do it this way
+        private List<PokemonTypeDto> _typeDtos;
 
-        public EvolutionMapper(IPokemonDatabaseContext dbContext, ILogger logger) : base(dbContext)
+        public EvolutionMapper(IPokemonDatabaseContext dbContext, SkippedLinks skippedLinks, ILogger logger) : base(dbContext)
         {
             _logger = logger;
-            _speciesDtos = new List<PokemonSpeciesDto>();
+            _skippedLinks = skippedLinks;
             _evolutionChainDtos = new List<EvolutionChainDto>();
+            _speciesDtos = new List<PokemonSpeciesDto>();
+            _pokemonDtos = new List<PokemonDto>();
+            _gamesDtos = new List<GamesDto>();
             _moveDtos = new List<MoveDto>();
-
-            _exceptionSpeciesEvolutions = new string[]
-            {
-                "pikachu",
-                "eevee",
-                "basculin",
-                "darumaka",
-                "rockruff"
-            };
-
-            _exceptionSpeciesDetails = new string[]
-            {
-                "darmanitan"
-            };
+            _typeDtos = new List<PokemonTypeDto>();
         }
 
         public override List<Evolution> MapToDb()
         {
-            List<Evolution> evolutions = new List<Evolution>();
+            // The evolutions name forms, and several forms can belong to one Pokemon
+            ILookup<(string Species, string Form), string> pokemonNamesByForm = _pokemonDtos
+                .SelectMany(pokemon => pokemon.forms, (pokemon, form) => (Key: (pokemon.species.name, form.name), Pokemon: pokemon.name))
+                .ToLookup(entry => entry.Key, entry => entry.Pokemon);
 
-            foreach (EvolutionChainDto evolutionChainDto in _evolutionChainDtos)
-            {
-                string? babyItem = StringHelper.NormalizeIfNotNull(evolutionChainDto.baby_trigger_item?.name);
-                evolutions.AddRange(AnalizeEvolutionTree(evolutionChainDto.chain, babyItem));
-            }
+            List<Evolution> evolutions = _evolutionChainDtos
+                .SelectMany(chainDto => MapEvolutions(chainDto.chain, StringHelper.NormalizeIfNotNull(chainDto.baby_trigger_item?.name), pokemonNamesByForm))
+                .ToList();
 
             _dbContext.Evolutions.AddRange(evolutions);
             _dbContext.SaveChanges();
@@ -57,186 +50,88 @@ namespace PokemonBasics.ExternalApiCrawler.Mappers
             return evolutions;
         }
 
-        public void SetUp(List<PokemonSpeciesDto> species, List<EvolutionChainDto> evolutions, List<MoveDto> moves)
+        public void SetUp(
+            List<EvolutionChainDto> evolutions,
+            List<PokemonSpeciesDto> species,
+            IEnumerable<PokemonDto> pokemons,
+            List<GamesDto> games,
+            List<MoveDto> moves,
+            List<PokemonTypeDto> types)
         {
-            _speciesDtos = species;
             _evolutionChainDtos = evolutions;
+            _speciesDtos = species;
+            _pokemonDtos = pokemons;
+            _gamesDtos = games;
             _moveDtos = moves;
+            _typeDtos = types;
         }
 
-        private List<Evolution> AnalizeEvolutionTree(EvolvesTo startOfTheChain, string? babyItem)
+        private List<Evolution> MapEvolutions(EvolvesTo from, string? babyItem, ILookup<(string, string), string> pokemonNamesByForm)
         {
             List<Evolution> evolutions = new List<Evolution>();
 
-            if(startOfTheChain.evolves_to.Length == 0)
+            foreach (EvolvesTo into in from.evolves_to)
             {
-                return evolutions;
-            }
+                string link = $"Evolution of {from.species.name} into {into.species.name}";
 
-            List<Pokemon> evolvingFromPokemons =
-                EntityFinderHelper.FindRegionalFormsInSpecies(_dbContext.Pokemons, startOfTheChain.species.name, _speciesDtos, _logger);
-
-            List<EvolutionTriggerPair> evolutionTriggerPairs = new List<EvolutionTriggerPair>();
-
-            foreach (EvolvesTo nextEvolvesTo in startOfTheChain.evolves_to)
-            {
-                // Recursion
-                evolutions.AddRange(AnalizeEvolutionTree(nextEvolvesTo, babyItem));
-
-                if (nextEvolvesTo.evolution_details.Length == 0)
+                if (into.evolution_details.Length == 0)
                 {
-                    _logger.Warn($"Evolution into {nextEvolvesTo.species.name} has no details");
-                    nextEvolvesTo.evolution_details = new EvolutionDetail[]
+                    _skippedLinks.Add($"{link}: PokeAPI gives no details");
+                }
+
+                foreach (EvolutionDetail detail in into.evolution_details)
+                {
+                    List<string> problems = new List<string>();
+                    Pokemon? pokemon = FindPokemon(from.species.name, detail.required_pokemon_form?.name, pokemonNamesByForm, problems);
+                    Pokemon? evolutionPokemon = FindPokemon(into.species.name, detail.evolved_pokemon_form?.name, pokemonNamesByForm, problems);
+
+                    if (pokemon == null || evolutionPokemon == null)
                     {
-                        new EvolutionDetail
-                        {
-                            trigger = new Name
-                            {
-                                name = ""
-                            }
-                        }
-                    };
-                }
-
-                List<Pokemon> evolvingIntoPokemons =
-                    EntityFinderHelper.FindRegionalFormsInSpecies(_dbContext.Pokemons, nextEvolvesTo.species.name, _speciesDtos, _logger);
-
-                int numberOfEvolutionsInto = evolvingIntoPokemons.Count;
-                int numberOfDetails = nextEvolvesTo.evolution_details.Length;
-
-                if (numberOfEvolutionsInto != numberOfDetails &&
-                    numberOfDetails != 1 &&
-                    numberOfEvolutionsInto != 1 &&
-                    !_exceptionSpeciesDetails.Contains(nextEvolvesTo.species.name)) // Unclear how to pair details and varieties
-                {
-                    ExceptionHelper.LogAndThrow<Exception>(
-                        $"Unclear expected behavior for species {nextEvolvesTo.species.name} with {numberOfEvolutionsInto} varieties and {numberOfDetails} evolution methods",
-                        _logger);
-                }
-                else if(numberOfEvolutionsInto*numberOfDetails == 0)
-                {
-                    ExceptionHelper.LogAndThrow<Exception>(
-                        $"Inconsistent data somewhere. Species {nextEvolvesTo.species.name}. Number of varieties: {numberOfEvolutionsInto}. Number of details {numberOfDetails}",
-                        _logger);
-                }
-
-                if (_exceptionSpeciesDetails.Contains(nextEvolvesTo.species.name))
-                {
-                    evolutionTriggerPairs.AddRange(HandleExceptionsInEvolutionDetails(nextEvolvesTo.species.name, evolvingIntoPokemons, nextEvolvesTo.evolution_details));
-                }
-                else
-                {
-                    int max = Math.Max(numberOfEvolutionsInto, numberOfDetails);
-                    for (int i = 0; i < max; i++)
-                    {
-                        evolutionTriggerPairs.Add(new EvolutionTriggerPair
-                        {
-                            pokemon = evolvingIntoPokemons[i % numberOfEvolutionsInto],
-                            detail = nextEvolvesTo.evolution_details[i % numberOfDetails]
-                        });
-                    }
-                }
-            } // foreach (EvolvesTo nextEvolvesTo in startOfTheChain.evolves_to)
-
-            int numberOfBaseForms = evolvingFromPokemons.Count;
-            int numberOfEvolutionPairs = evolutionTriggerPairs.Count;
-
-            // Annoying exceptions that I am too tired to handle in a unified way - I tried, you should have seen my notes
-            if (_exceptionSpeciesEvolutions.Contains(startOfTheChain.species.name))
-            {
-                evolutions.AddRange(HandleExceptionsInEvolutionSpecies(startOfTheChain.species.name, evolvingFromPokemons, evolutionTriggerPairs, babyItem));
-            }
-            // 1-1, n-n (regional variants), 1-n (multiple evolutions), n-2n (e.g. slowpoke)
-            else if (numberOfBaseForms <= numberOfEvolutionPairs && numberOfEvolutionPairs % numberOfBaseForms == 0)
-            {
-                for (int i = 0; i < numberOfEvolutionPairs; i++)
-                {
-                    EvolutionTriggerPair currentPair = evolutionTriggerPairs[i];
-                    Pokemon from = evolvingFromPokemons[i % numberOfBaseForms];
-                    Pokemon into = currentPair.pokemon;
-                    if(from == null || into == null)
-                    {
+                        _skippedLinks.Add($"{link}: {string.Join(", ", problems)}");
                         continue;
                     }
-                    evolutions.Add(CreateEvolution(from, into, currentPair.detail, babyItem));
+
+                    evolutions.Add(CreateEvolution(pokemon, evolutionPokemon, detail, babyItem));
                 }
-            }
-            // Regional evolution - add evolution only to the latest variant
-            else if (numberOfBaseForms > numberOfEvolutionPairs && numberOfEvolutionPairs == 1)
-            {
-                evolutions.Add(CreateEvolution(evolvingFromPokemons[numberOfBaseForms - 1], evolutionTriggerPairs[0].pokemon, evolutionTriggerPairs[0].detail, babyItem));
-            }
-            // Unclear what to do
-            else
-            {
-                ExceptionHelper.LogAndThrow<Exception>(
-                    $"Unclear expected behavior for species {startOfTheChain.species.name} while evolving. Number of base forms {numberOfBaseForms}, number of evolutions {numberOfEvolutionPairs}",
-                    _logger);
+
+                evolutions.AddRange(MapEvolutions(into, babyItem, pokemonNamesByForm));
             }
 
             return evolutions;
         }
 
-        private List<EvolutionTriggerPair> HandleExceptionsInEvolutionDetails(string speciesName, List<Pokemon> varieties, EvolutionDetail[] details)
+        // The Pokemon with the form, or the default variety when PokeAPI names no form. It never falls back to another one
+        private Pokemon? FindPokemon(string speciesName, string? formName, ILookup<(string, string), string> pokemonNamesByForm, List<string> problems)
         {
-            List<EvolutionTriggerPair> evolutionTriggerPairs = new List<EvolutionTriggerPair>();
+            List<string> names = formName != null
+                ? pokemonNamesByForm[(speciesName, formName)].ToList()
+                : FindDefaultVarieties(speciesName);
 
-            switch (speciesName)
+            if (names.Count != 1)
             {
-                case "darmanitan":
-                    for(int i = 0; i < varieties.Count; i++)
-                    {
-                        evolutionTriggerPairs.Add(new EvolutionTriggerPair
-                        {
-                            pokemon = varieties[i],
-                            detail = details[i / details.Length]
-                        });
-                    }
-                    break;
-            };
-
-            return evolutionTriggerPairs;
-        }
-
-        private List<Evolution> HandleExceptionsInEvolutionSpecies(string speciesName, List<Pokemon> evolvesFrom, List<EvolutionTriggerPair> evolutionTriggerPairs, string? babyItem)
-        {
-            List<Evolution> evolutions= new List<Evolution>();
-
-            switch (speciesName)
-            {
-                case "pikachu":
-                case "eevee":
-                    for (int i = 0; i < evolutionTriggerPairs.Count; i++)
-                    {
-                        var currentPair = evolutionTriggerPairs[i];
-                        evolutions.Add(CreateEvolution(evolvesFrom[0], currentPair.pokemon, currentPair.detail, babyItem));
-                    }
-                    break;
-                case "basculin":
-                    for (int i = 0; i < evolutionTriggerPairs.Count; i++)
-                    {
-                        var currentPair = evolutionTriggerPairs[i];
-                        evolutions.Add(CreateEvolution(evolvesFrom[evolvesFrom.Count - 1], currentPair.pokemon, currentPair.detail, babyItem));
-                    }
-                    break;
-                case "darumaka":
-                    for (int i = 0; i < evolutionTriggerPairs.Count; i++)
-                    {
-                        var currentPair = evolutionTriggerPairs[i];
-                        evolutions.Add(CreateEvolution(evolvesFrom[i / evolvesFrom.Count], currentPair.pokemon, currentPair.detail, babyItem));
-                    }
-                    break;
-                case "rockruff":
-                    for(int i = 0; i < 2; i++)
-                    {
-                        var currentPair = evolutionTriggerPairs[i];
-                        evolutions.Add(CreateEvolution(evolvesFrom[0], currentPair.pokemon, currentPair.detail, babyItem));
-                    }
-                    evolutions.Add(CreateEvolution(evolvesFrom[1], evolutionTriggerPairs[2].pokemon, evolutionTriggerPairs[2].detail, babyItem));
-                    break;
+                string description = formName != null ? $"with the form {formName}" : "that is its default variety";
+                problems.Add($"{speciesName} has {(names.Count == 0 ? "no" : "more than one")} pokemon {description}");
+                return null;
             }
 
-            return evolutions;
+            Pokemon? pokemon = EntityFinderHelper.FindPokemonByName(_dbContext.Pokemons, names[0], _logger);
+
+            if (pokemon == null)
+            {
+                problems.Add($"the pokemon {names[0]} isn't in the database");
+            }
+
+            return pokemon;
+        }
+
+        private List<string> FindDefaultVarieties(string speciesName)
+        {
+            return _speciesDtos
+                .Where(species => species.name == speciesName)
+                .SelectMany(species => species.varieties)
+                .Where(variety => variety.is_default)
+                .Select(variety => variety.pokemon.name)
+                .ToList();
         }
 
         private Evolution CreateEvolution(Pokemon pokemon, Pokemon evolutionPokemon, EvolutionDetail detail, string? babyItem)
@@ -246,11 +141,15 @@ namespace PokemonBasics.ExternalApiCrawler.Mappers
             Pokemon? tradePokemon = detail.trade_species != null ?
                 EntityFinderHelper.FindPokemonByName(_dbContext.Pokemons, detail.trade_species.name, _logger) : null;
             PokemonType? knownMoveType = detail.known_move_type != null ?
-                EntityFinderHelper.FindTypeByNameCaseInsensitive(_dbContext.Types, detail.known_move_type.name, _logger) : null;
+                EntityFinderHelper.FindEntityByDtoName(_dbContext.Types, detail.known_move_type.name, _typeDtos, _logger) : null;
             PokemonType? partyType = detail.party_type != null ?
-                EntityFinderHelper.FindTypeByNameCaseInsensitive(_dbContext.Types, detail.party_type.name, _logger) : null;
+                EntityFinderHelper.FindEntityByDtoName(_dbContext.Types, detail.party_type.name, _typeDtos, _logger) : null;
             Move? knownMove = detail.known_move != null ?
                 EntityFinderHelper.FindEntityByDtoName(_dbContext.Moves, detail.known_move.name, _moveDtos, _logger) : null;
+            Move? usedMove = detail.used_move != null ?
+                EntityFinderHelper.FindEntityByDtoName(_dbContext.Moves, detail.used_move.name, _moveDtos, _logger) : null;
+            Game? game = detail.version_group != null ?
+                EntityFinderHelper.FindGameBySimpleName(_dbContext.Games, detail.version_group.name, _gamesDtos, _logger) : null;
             string trigger = StringHelper.Normalize(detail.trigger.name);
 
             Evolution evolution = new Evolution()
@@ -282,7 +181,21 @@ namespace PokemonBasics.ExternalApiCrawler.Mappers
                 TradeSpeciesId = tradePokemon?.Id,
                 TradeSpecies = tradePokemon,
                 TurnUpsideDown = detail.turn_upside_down,
-                BabyItem = babyItem
+                BabyItem = babyItem,
+                GameId = game?.Id,
+                Game = game,
+                DefaultMethod = detail.is_default,
+                Region = StringHelper.NormalizeIfNotNull(detail.region?.name),
+                UsedMoveId = usedMove?.Id,
+                UsedMove = usedMove,
+                MinMoveCount = detail.min_move_count,
+                MinSteps = detail.min_steps,
+                MinDamageTaken = detail.min_damage_taken,
+                NearSpecialRock = detail.near_special_rock,
+                NeedsMultiplayer = detail.needs_multiplayer,
+                AllowedNatures = detail.allowed_natures?.Length > 0 ? StringHelper.NormalizeAndJoinNames(detail.allowed_natures) : null,
+                Chance = detail.condition_expression?.percentage_chance,
+                ConditionExpression = detail.condition_expression?.expression
             };
 
             _logger.Debug($"Mapped evolution from {pokemon.Name} to {evolutionPokemon.Name} by method {trigger}");
@@ -318,12 +231,6 @@ namespace PokemonBasics.ExternalApiCrawler.Mappers
             {
                 return null;
             }
-        }
-
-        private class EvolutionTriggerPair
-        {
-            public Pokemon pokemon = null!;
-            public EvolutionDetail detail = null!;
         }
     }
 }

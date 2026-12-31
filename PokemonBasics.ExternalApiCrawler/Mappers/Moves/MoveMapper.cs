@@ -13,12 +13,14 @@ namespace PokemonBasics.ExternalApiCrawler.Mappers
         private readonly ILogger _logger;
         private List<MoveDto> _movesDtos;
         private List<GenerationDto> _generationDtos;
+        private List<PokemonTypeDto> _typeDtos;
 
         public MoveMapper(IPokemonDatabaseContext dbContext, ILogger logger) : base(dbContext)
         {
             _logger = logger;
             _movesDtos = new List<MoveDto>();
             _generationDtos= new List<GenerationDto>();
+            _typeDtos = new List<PokemonTypeDto>();
         }
 
         public override List<Move> MapToDb()
@@ -27,7 +29,7 @@ namespace PokemonBasics.ExternalApiCrawler.Mappers
 
             foreach (var moveDto in _movesDtos)
             {
-                PokemonType type = EntityFinderHelper.FindTypeByNameCaseInsensitive(_dbContext.Types, moveDto.type.name, _logger);
+                PokemonType type = EntityFinderHelper.FindEntityByDtoName(_dbContext.Types, moveDto.type.name, _typeDtos, _logger);
                 Generation generation = EntityFinderHelper.FindEntityByDtoName(_dbContext.Generations, moveDto.generation.name, _generationDtos, _logger);
                 string name = LanguageVersionHelper.FindEnglishVersion(moveDto.names)?.name ?? StringHelper.Normalize(moveDto.name);
                 string effect = LanguageVersionHelper.FindEnglishVersion(moveDto.effect_entries)?.effect ?? "-";
@@ -61,10 +63,11 @@ namespace PokemonBasics.ExternalApiCrawler.Mappers
             return moves;
         }
 
-        public void SetUp(List<MoveDto> moves, List<GenerationDto> generations)
+        public void SetUp(List<MoveDto> moves, List<GenerationDto> generations, List<PokemonTypeDto> types)
         {
             _movesDtos = moves;
             _generationDtos = generations;
+            _typeDtos = types;
         }
     }
 }

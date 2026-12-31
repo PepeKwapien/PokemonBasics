@@ -49,7 +49,8 @@ namespace PokemonBasics.Tests.ExternalApiCrawler.Orchestrator
                 .AnswerList("type", "1")
                 .Answer("type/1", """
                     {"name":"fire","names":[{"name":"Fire","language":{"name":"en"}}],"damage_relations":{
-                    "double_damage_to":[],"double_damage_from":[],"half_damage_to":[],"half_damage_from":[],"no_damage_to":[],"no_damage_from":[]}}
+                    "double_damage_to":[],"double_damage_from":[],"half_damage_to":[],"half_damage_from":[],"no_damage_to":[],"no_damage_from":[]},
+                    "pokemon":[],"moves":[{"name":"ember"}]}
                     """);
 
             SetUpTable(context => context.Types, new PokemonType { Name = "Fire" });
@@ -85,7 +86,46 @@ namespace PokemonBasics.Tests.ExternalApiCrawler.Orchestrator
                 new[] { "check after 0 requests", "begin" }.Concat(Enumerable.Repeat("save", 15)).Append("commit").ToArray(),
                 _steps);
             CollectionAssert.IsSubsetOf(new[] { "INF   Pokemons: 12", "INF   Types: 34" }, _log);
+            CollectionAssert.Contains(_log, "INF Skipped links: none");
             StringAssert.Matches(_log.Last(), new(@"^INF The crawl succeeded after \d\d:\d\d:\d\d with a memory peak of [1-9]\d* MB"));
+        }
+
+        [TestMethod]
+        public async Task SkippedLinks_AreListedAtTheEnd()
+        {
+            // Arrange
+            AnswerWithTwoSkippedLinks();
+
+            // Act
+            bool result = await Start();
+
+            // Assert
+            Assert.IsTrue(result);
+            CollectionAssert.AreEqual(
+                new[]
+                {
+                    "WRN Skipped links: 2",
+                    "WRN   Region of the generation New: the region atlantis is unknown",
+                    "WRN   Evolution of phione into manaphy: PokeAPI gives no details"
+                },
+                _log.SkipLast(1).TakeLast(3).ToArray());
+            StringAssert.StartsWith(_log.Last(), "INF The crawl succeeded");
+        }
+
+        [TestMethod]
+        public async Task SkippedLinks_AreAlsoListedAfterAFailure()
+        {
+            // Arrange
+            AnswerWithTwoSkippedLinks();
+            _database.Setup(database => database.Commit()).Throws(new InvalidOperationException("The connection was lost"));
+
+            // Act
+            bool result = await Start();
+
+            // Assert
+            Assert.IsFalse(result);
+            CollectionAssert.Contains(_log, "WRN Skipped links: 2");
+            CollectionAssert.DoesNotContain(_log, "INF Skipped links: none");
         }
 
         [TestMethod]
@@ -140,15 +180,15 @@ namespace PokemonBasics.Tests.ExternalApiCrawler.Orchestrator
         {
             // Arrange
             _pokeApi
-                .AnswerList("generation", "1")
-                .Answer("generation/1", """{"name":"new","names":[{"name":"New","language":{"name":"en"}}],"main_region":{"name":"atlantis"}}""");
+                .AnswerList("move", "1")
+                .Answer("move/1", """{"name":"new","names":[],"type":{"name":"atlantis"}}""");
 
             // Act
             bool result = await Start();
 
             // Assert
             Assert.IsFalse(result);
-            CollectionAssert.AreEqual(new[] { "check after 0 requests", "begin", "save", "save", "rollback" }, _steps);
+            CollectionAssert.AreEqual(new[] { "check after 0 requests", "begin", "save", "save", "save", "save", "rollback" }, _steps);
             AssertOldDataWasKept("atlantis");
         }
 
@@ -250,10 +290,10 @@ namespace PokemonBasics.Tests.ExternalApiCrawler.Orchestrator
             // Arrange. The file changes after the download, so only a mapper that reads it sees the new name
             _pokeApi
                 .AnswerList("pokemon", "1")
-                .Answer("pokemon/1", """{"name":"downloaded","types":[],"moves":[],"abilities":[]}""");
+                .Answer("pokemon/1", """{"name":"downloaded","types":[],"moves":[],"abilities":[],"species":{"name":"any"},"forms":[]}""");
             _database.Setup(database => database.BeginReplacement()).Callback(() => System.IO.File.WriteAllText(
                 System.IO.Path.Combine(_folder.Path, "pokemon", "1.json"),
-                """{"name":"read-later","types":[],"moves":[],"abilities":[]}"""));
+                """{"name":"read-later","types":[],"moves":[],"abilities":[],"species":{"name":"any"},"forms":[]}"""));
 
             // Act
             bool result = await Start();
@@ -262,6 +302,17 @@ namespace PokemonBasics.Tests.ExternalApiCrawler.Orchestrator
             Assert.IsTrue(result);
             Assert.IsTrue(_log.Any(message => message.StartsWith("WRN") && message.Contains("read-later")));
             Assert.IsFalse(_log.Any(message => message.StartsWith("WRN") && message.Contains("downloaded")));
+        }
+
+        private void AnswerWithTwoSkippedLinks()
+        {
+            _pokeApi
+                .AnswerList("generation", "1")
+                .Answer("generation/1", """{"name":"new","names":[{"name":"New","language":{"name":"en"}}],"main_region":{"name":"atlantis"}}""")
+                .AnswerList("evolution-chain", "250")
+                .Answer("evolution-chain/250", """
+                    {"chain":{"species":{"name":"phione"},"evolution_details":[],"evolves_to":[{"species":{"name":"manaphy"},"evolution_details":[],"evolves_to":[]}]}}
+                    """);
         }
 
         private async Task<bool> Start()

@@ -11,6 +11,7 @@
         Alola = 7,
         Galar = 8,
         Paldea = 9,
-        Hisui = -4
+        Hisui = -4,
+        Orre = -3
     }
 }

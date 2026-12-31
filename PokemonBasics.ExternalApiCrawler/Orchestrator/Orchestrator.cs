@@ -41,6 +41,7 @@ namespace PokemonBasics.ExternalApiCrawler
         private readonly AlternateFormMapper _regionalVariantMapper;
         private readonly DamageMultiplierMapper _damageMultiplierMapper;
         private readonly PokemonTypeMapper _pokemonTypeMapper;
+        private readonly SkippedLinks _skippedLinks;
         private readonly ILogger _logger;
         #endregion
         #region DTOs
@@ -84,6 +85,7 @@ namespace PokemonBasics.ExternalApiCrawler
             AlternateFormMapper regionalVariantMapper,
             DamageMultiplierMapper damageMultiplierMapper,
             PokemonTypeMapper pokemonTypeMapper,
+            SkippedLinks skippedLinks,
             ILogger logger
             )
         {
@@ -114,6 +116,7 @@ namespace PokemonBasics.ExternalApiCrawler
             _regionalVariantMapper = regionalVariantMapper;
             _damageMultiplierMapper = damageMultiplierMapper;
             _pokemonTypeMapper = pokemonTypeMapper;
+            _skippedLinks = skippedLinks;
             _logger = logger;
             #endregion
             #region Empty lists
@@ -154,6 +157,7 @@ namespace PokemonBasics.ExternalApiCrawler
                 DatabaseState = "The new data was saved";
 
                 LogRows(rows);
+                LogSkippedLinks();
                 _logger.Info($"The crawl succeeded{DescribeEffort(duration)}. {DatabaseState}");
 
                 return true;
@@ -169,6 +173,12 @@ namespace PokemonBasics.ExternalApiCrawler
                 {
                     reason = GetReason(ex);
                     Rollback();
+                }
+
+                // Without any it can't say that nothing is missing, because not every mapper has run
+                if (_skippedLinks.Descriptions.Count > 0)
+                {
+                    LogSkippedLinks();
                 }
 
                 _logger.Error($"The crawl failed{DescribeEffort(duration)}: {reason.TrimEnd('.')}. {DatabaseState}");
@@ -257,6 +267,22 @@ namespace PokemonBasics.ExternalApiCrawler
             }
         }
 
+        private void LogSkippedLinks()
+        {
+            if (_skippedLinks.Descriptions.Count == 0)
+            {
+                _logger.Info("Skipped links: none");
+                return;
+            }
+
+            _logger.Warn($"Skipped links: {_skippedLinks.Descriptions.Count}");
+
+            foreach (string description in _skippedLinks.Descriptions)
+            {
+                _logger.Warn($"  {description}");
+            }
+        }
+
         private static string DescribeEffort(Stopwatch duration)
         {
             using Process process = Process.GetCurrentProcess();
@@ -267,17 +293,17 @@ namespace PokemonBasics.ExternalApiCrawler
         private void SetUpMappers()
         {
             _abilityMapper.SetUp(_pokemonAbilitiesDtos, _generationDtos);
-            _pokemonAbilityMapper.SetUp(_pokemonDtos, _pokemonAbilitiesDtos);
+            _pokemonAbilityMapper.SetUp(_pokemonDtos);
             _gameMapper.SetUp(_gamesDtos, _pokedexDtos, _generationDtos);
             _gameVersionMapper.SetUp(_gamesDtos);
             _generationMapper.SetUp(_generationDtos);
-            _moveMapper.SetUp(_pokemonMovesDtos, _generationDtos);
+            _moveMapper.SetUp(_pokemonMovesDtos, _generationDtos, _pokemonTypesDtos);
             _pokemonMoveMapper.SetUp(_pokemonDtos, _pokemonMovesDtos, _gamesDtos);
             _pokeballMapper.SetUp(_pokeballDtos, _generationDtos);
             _pokedexMapper.SetUp(_pokedexDtos);
             _pokemonEntryMapper.SetUp(_pokedexDtos, _pokemonSpeciesDtos);
-            _evolutionMapper.SetUp(_pokemonSpeciesDtos, _evolutionChainDtos, _pokemonMovesDtos);
-            _pokemonMapper.SetUp(_pokemonDtos, _pokemonSpeciesDtos, _generationDtos);
+            _evolutionMapper.SetUp(_evolutionChainDtos, _pokemonSpeciesDtos, _pokemonDtos, _gamesDtos, _pokemonMovesDtos, _pokemonTypesDtos);
+            _pokemonMapper.SetUp(_pokemonDtos, _pokemonSpeciesDtos, _generationDtos, _pokemonTypesDtos);
             _regionalVariantMapper.SetUp(_pokemonSpeciesDtos);
             _damageMultiplierMapper.SetUp(_pokemonTypesDtos);
             _pokemonTypeMapper.SetUp(_pokemonTypesDtos);

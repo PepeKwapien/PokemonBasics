@@ -19,6 +19,7 @@ namespace PokemonBasics.Tests.ExternalApiCrawler.Mappers
     public class GameMapperTests
     {
         private Mock<ILogger> _logger = null!;
+        private SkippedLinks _skippedLinks = null!;
         private Mock<IPokemonDatabaseContext> _databaseContext = null!;
         private string _generationName = null!;
         private List<GenerationDto> _generationDtos = null!;
@@ -31,6 +32,7 @@ namespace PokemonBasics.Tests.ExternalApiCrawler.Mappers
         public void Initialize()
         {
             _logger = new Mock<ILogger>();
+            _skippedLinks = new SkippedLinks(_logger.Object);
             _databaseContext = new Mock<IPokemonDatabaseContext>();
 
             _generationName = "favorite";
@@ -97,7 +99,7 @@ namespace PokemonBasics.Tests.ExternalApiCrawler.Mappers
             var games = PokemonDbSetHelper.SetUpDbSetMock<Game>(new List<Game>());
             _databaseContext.Setup(dc => dc.Games).Returns(games.Object);
 
-            _mapper = new GameMapper(_databaseContext.Object, _logger.Object);
+            _mapper = new GameMapper(_databaseContext.Object, _skippedLinks, _logger.Object);
             _mapper.SetUp(_gamesDtos, new List<PokedexDto>(), _generationDtos);
         }
 
@@ -265,6 +267,42 @@ namespace PokemonBasics.Tests.ExternalApiCrawler.Mappers
             {
                 Assert.AreEqual(pokedexes[i].Id, result[0].Pokedexes.ToList()[i].Id);
             }
+        }
+
+        [TestMethod]
+        public void RegionsOfAllGamesOfPokeApi_AreKnown()
+        {
+            // Arrange
+            List<GenerationDto> generationDtos = PokeApiTestData.Load<GenerationDto>("generation");
+            List<Generation> generations = generationDtos.Select(generation => new Generation { Name = generation.names[0].name }).ToList();
+            _databaseContext.Setup(dc => dc.Generations).Returns(PokemonDbSetHelper.SetUpDbSetMock(generations).Object);
+            _mapper.SetUp(PokeApiTestData.Load<GamesDto>("games"), new List<PokedexDto>(), generationDtos);
+
+            // Act
+            var result = _mapper.MapToDb();
+
+            // Assert
+            Assert.AreEqual(32, result.Count);
+            Assert.AreEqual(0, _skippedLinks.Descriptions.Count);
+            Assert.AreEqual(Regions.Orre, result.Single(game => game.Name == "Colosseum").MainRegion);
+            Assert.AreEqual(Regions.Orre, result.Single(game => game.Name == "Xd").MainRegion);
+            Assert.AreEqual(Regions.Johto, result.Single(game => game.Name == "Gold Silver").MainRegion);
+        }
+
+        [TestMethod]
+        public void UnknownRegion_IsSkippedAndTheGameIsSaved()
+        {
+            // Arrange. Kanto isn't taken instead
+            _gamesDtos[0].VersionGroup.regions = new Name[] { new Name { name = "kanto" }, new Name { name = "atlantis" } };
+
+            // Act
+            var result = _mapper.MapToDb();
+
+            // Assert
+            Assert.AreEqual(1, result.Count);
+            Assert.IsNull(result[0].MainRegion);
+            CollectionAssert.AreEqual(new[] { "Region of the game Version Group: the region atlantis is unknown" }, _skippedLinks.Descriptions.ToArray());
+            _logger.Verify(logger => logger.Warn("Skipped: Region of the game Version Group: the region atlantis is unknown"), Times.Once);
         }
     }
 }

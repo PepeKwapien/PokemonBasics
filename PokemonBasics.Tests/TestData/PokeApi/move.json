@@ -1,0 +1,15 @@
+[
+{"name":"stomp","names":[{"name":"Stomp","language":{"name":"en"}}]},
+{"name":"mimic","names":[{"name":"Mimic","language":{"name":"en"}}]},
+{"name":"rollout","names":[{"name":"Rollout","language":{"name":"en"}}]},
+{"name":"ancient-power","names":[{"name":"Ancient Power","language":{"name":"en"}}]},
+{"name":"taunt","names":[{"name":"Taunt","language":{"name":"en"}}]},
+{"name":"dragon-pulse","names":[{"name":"Dragon Pulse","language":{"name":"en"}}]},
+{"name":"double-hit","names":[{"name":"Double Hit","language":{"name":"en"}}]},
+{"name":"psyshield-bash","names":[{"name":"Psyshield Bash","language":{"name":"en"}}]},
+{"name":"barb-barrage","names":[{"name":"Barb Barrage","language":{"name":"en"}}]},
+{"name":"hyper-drill","names":[{"name":"Hyper Drill","language":{"name":"en"}}]},
+{"name":"twin-beam","names":[{"name":"Twin Beam","language":{"name":"en"}}]},
+{"name":"rage-fist","names":[{"name":"Rage Fist","language":{"name":"en"}}]},
+{"name":"dragon-cheer","names":[{"name":"Dragon Cheer","language":{"name":"en"}}]}
+]

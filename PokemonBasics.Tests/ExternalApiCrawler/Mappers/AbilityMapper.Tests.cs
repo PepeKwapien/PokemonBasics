@@ -104,6 +104,7 @@ namespace PokemonBasics.Tests.ExternalApiCrawler.Mappers
             Assert.IsNotNull(result);
             Assert.AreEqual(_abilities.Count, result.Count);
             Assert.AreEqual(_abilities[0].Name, result[0].Name);
+            Assert.AreEqual("stinky", result[0].Slug);
             Assert.AreEqual(_abilities[0].Effect, result[0].Effect);
             Assert.IsNull(result[0].OverworldEffect);
             Assert.AreEqual(_abilities[0].GenerationId, result[0].GenerationId);

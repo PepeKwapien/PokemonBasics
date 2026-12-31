@@ -1,0 +1,11 @@
+[
+{"name":"generation-i","names":[{"name":"Generation I","language":{"name":"en"}}],"main_region":{"name":"kanto"}},
+{"name":"generation-ii","names":[{"name":"Generation II","language":{"name":"en"}}],"main_region":{"name":"johto"}},
+{"name":"generation-iii","names":[{"name":"Generation III","language":{"name":"en"}}],"main_region":{"name":"hoenn"}},
+{"name":"generation-iv","names":[{"name":"Generation IV","language":{"name":"en"}}],"main_region":{"name":"sinnoh"}},
+{"name":"generation-v","names":[{"name":"Generation V","language":{"name":"en"}}],"main_region":{"name":"unova"}},
+{"name":"generation-vi","names":[{"name":"Generation VI","language":{"name":"en"}}],"main_region":{"name":"kalos"}},
+{"name":"generation-vii","names":[{"name":"Generation VII","language":{"name":"en"}}],"main_region":{"name":"alola"}},
+{"name":"generation-viii","names":[{"name":"Generation VIII","language":{"name":"en"}}],"main_region":{"name":"galar"}},
+{"name":"generation-ix","names":[{"name":"Generation IX","language":{"name":"en"}}],"main_region":{"name":"paldea"}}
+]

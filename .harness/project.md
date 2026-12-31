@@ -7,6 +7,7 @@ PokeAPI is huge, non-relational and awkward to query for some things (evolution 
 ## Vision
 
 - A complete, correct relational Pokemon database, rebuilt from PokeAPI on demand.
+- The games are the source of truth, not the anime, films or cards. When it's unclear whether something belongs in the data, or how it is linked, what happens in the main games decides.
 - Flexible access to it: REST today, possibly GraphQL later.
 - The API grows when a consuming project needs something, not in advance.
 

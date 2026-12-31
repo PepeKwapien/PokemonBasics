@@ -37,6 +37,8 @@ namespace PokemonBasics.Tests.ExternalApiCrawler.Mappers
                 {
                     name = _typeName1.ToLower(),
                     names = SingleEnglishNameHelper.Generate(_typeName1),
+                    pokemon = new[] { new TypePokemon { pokemon = new Name { name = "any" } } },
+                    moves = new Name[0],
                     damage_relations = new TypeDamageRelations()
                     {
                         no_damage_from = new Name[0],
@@ -51,6 +53,8 @@ namespace PokemonBasics.Tests.ExternalApiCrawler.Mappers
                 {
                     name = _typeName2.ToLower(),
                     names = SingleEnglishNameHelper.Generate(_typeName2),
+                    pokemon = new[] { new TypePokemon { pokemon = new Name { name = "any" } } },
+                    moves = new Name[0],
                     damage_relations = new TypeDamageRelations()
                     {
                         no_damage_from = new Name[0],
@@ -243,6 +247,51 @@ namespace PokemonBasics.Tests.ExternalApiCrawler.Mappers
             // Assert
             Assert.IsNotNull(result);
             AssertCollectionsAreEquivalent(damageMultipliers, result);
+        }
+
+        [TestMethod]
+        public void TypeThatNothingUses_GetsNoRelations()
+        {
+            // Arrange. The second type wasn't saved
+            _pokemonTypes.RemoveAt(1);
+            _pokemonTypeDtos[1].pokemon = new TypePokemon[0];
+            _pokemonTypeDtos[0].damage_relations.double_damage_to = new Name[] { new Name() { name = _typeName2 }, new Name() { name = _typeName1 } };
+            _pokemonTypeDtos[1].damage_relations.double_damage_from = new Name[] { new Name() { name = _typeName1 } };
+            _damageMultiplierMapper.SetUp(_pokemonTypeDtos);
+
+            // Act
+            var result = _damageMultiplierMapper.MapToDb();
+
+            // Assert
+            Assert.AreEqual(1, result.Count);
+            Assert.AreEqual(_typeName1, result[0].Type.Name);
+            Assert.AreEqual(_typeName1, result[0].Against.Name);
+            _logger.Verify(logger => logger.Warn(It.IsAny<string>()), Times.Never);
+            _logger.Verify(logger => logger.Error(It.IsAny<string>()), Times.Never);
+        }
+
+        [TestMethod]
+        public void TypeWithAnotherEnglishName_GetsItsRelations()
+        {
+            // Arrange. The type "unknown" is called "???"
+            _pokemonTypes[1].Name = "???";
+            _pokemonTypeDtos[1].name = "unknown";
+            _pokemonTypeDtos[1].names = SingleEnglishNameHelper.Generate("???");
+            _pokemonTypeDtos[0].damage_relations.half_damage_to = new Name[] { new Name() { name = "unknown" } };
+            _pokemonTypeDtos[1].damage_relations.no_damage_to = new Name[] { new Name() { name = _typeName1 } };
+            _damageMultiplierMapper.SetUp(_pokemonTypeDtos);
+
+            // Act
+            var result = _damageMultiplierMapper.MapToDb();
+
+            // Assert
+            AssertCollectionsAreEquivalent(
+                new List<DamageMultiplier>()
+                {
+                    new DamageMultiplier() { Type = _pokemonTypes[0], Against = _pokemonTypes[1], Multiplier = 0.5 },
+                    new DamageMultiplier() { Type = _pokemonTypes[1], Against = _pokemonTypes[0], Multiplier = 0 },
+                },
+                result);
         }
 
         private void AssertCollectionsAreEquivalent(List<DamageMultiplier> actual, List<DamageMultiplier> expected)

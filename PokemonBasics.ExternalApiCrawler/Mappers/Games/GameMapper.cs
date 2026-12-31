@@ -12,13 +12,15 @@ namespace PokemonBasics.ExternalApiCrawler.Mappers
     public class GameMapper : Mapper<Game>
     {
         private readonly ILogger _logger;
+        private readonly SkippedLinks _skippedLinks;
         private List<GamesDto> _games;
         private List<PokedexDto> _pokedexDtos;
         private List<GenerationDto> _generations;
 
-        public GameMapper(IPokemonDatabaseContext dbContext, ILogger logger) : base(dbContext)
+        public GameMapper(IPokemonDatabaseContext dbContext, SkippedLinks skippedLinks, ILogger logger) : base(dbContext)
         {
             _logger = logger;
+            _skippedLinks = skippedLinks;
             _games = new List<GamesDto>();
             _pokedexDtos = new List<PokedexDto>();
             _generations = new List<GenerationDto>();
@@ -31,8 +33,6 @@ namespace PokemonBasics.ExternalApiCrawler.Mappers
             foreach (GamesDto gameDto in _games)
             {
                 Generation generation = EntityFinderHelper.FindEntityByDtoName(_dbContext.Generations, gameDto.VersionGroup.generation.name, _generations, _logger);
-                Regions[]? regions = gameDto.VersionGroup.regions?.Select(region => EnumHelper.GetEnumValueFromKey<Regions>(region.name, _logger)).ToArray();
-                Regions? mainRegion = null;
                 string name = StringHelper.Normalize(gameDto.VersionGroup.name);
 
                 List<Pokedex> pokedexes = new List<Pokedex>();
@@ -42,14 +42,9 @@ namespace PokemonBasics.ExternalApiCrawler.Mappers
                     pokedexes.Add(pokedex);
                 }
 
-                if (regions != null && regions.Length == 1)
-                {
-                    mainRegion = regions[0];
-                }
-                else if (regions != null && regions.Length > 1)
-                {
-                    mainRegion = regions[regions.Length - 1];
-                }
+                // The last one: Kanto comes first for the games of Johto
+                Name? regionDto = gameDto.VersionGroup.regions?.LastOrDefault();
+                Regions? mainRegion = regionDto != null ? RegionHelper.FindRegion(regionDto.name, $"the game {name}", _skippedLinks) : null;
 
                 List<string> versionNames = gameDto.Versions.Select(version =>
                     LanguageVersionHelper.FindEnglishVersion(version.names)?.name ?? StringHelper.Normalize(version.name)).ToList();

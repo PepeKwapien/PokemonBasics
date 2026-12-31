@@ -82,6 +82,17 @@ The tests use real PokeAPI answers, cut down to the needed fields.
 - **Some Pokemon have no default form in PokeAPI** (the builds and modes of Koraidon and Miraidon). They still get their row, as `Other`.
 - **Forms and evolutions stay separate:** a mega is never an `Evolution` row.
 
+## Testing with a throwaway database
+
+The owner allows the developer and the tester to run the crawler and `dotnet ef database update` for this contract, against **one database only: a Postgres they start themselves in a local Docker container named `pokemon-basics-test-004`**. This is the permission the hard rules in `workflow.md` ask for.
+
+- The container is new, has no volume, uses a free port other than 5432 and a made-up password, and is removed when the work is done. No other container or database is touched.
+- Before each run, check that the connection string points to that container. It never goes into a tracked file: `Config/appsettings.json` keeps its placeholders.
+- PokeAPI is downloaded in full at most once. Later runs reuse the files.
+- The full crawl there, on current data, has to succeed and give the numbers of AC16 for the data of that day.
+
+Automated tests still use no database and don't call PokeAPI, so the gates run without Docker.
+
 ## API notes
 
 No new or changed endpoints.
@@ -110,3 +121,5 @@ Not blocking. The owner confirms these defaults by setting the status to `ready`
 - The two exceptions for Floette and Zygarde.
 
 ## Changes
+
+- 2026-12-30: the owner allowed a throwaway Postgres in Docker for the agents. Added the section about it.

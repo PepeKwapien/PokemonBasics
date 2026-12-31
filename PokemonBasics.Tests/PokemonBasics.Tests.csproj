@@ -27,4 +27,8 @@
     <ProjectReference Include="..\PokemonBasics.API\PokemonBasics.API.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Update="TestData\**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

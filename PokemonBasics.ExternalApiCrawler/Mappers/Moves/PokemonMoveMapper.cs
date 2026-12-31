@@ -52,7 +52,7 @@ namespace PokemonBasics.ExternalApiCrawler.Mappers
 
                     foreach (VersionGroupDetails versionGroupDetails in innerPokemonMove.version_group_details)
                     {
-                        string? method = StringHelper.NormalizeIfNotNull(versionGroupDetails.move_learned_method?.name);
+                        string? method = StringHelper.NormalizeIfNotNull(versionGroupDetails.move_learn_method?.name);
                         Game? game = EntityFinderHelper.FindGameBySimpleName(_dbContext.Games, versionGroupDetails.version_group.name, _gamesDtos, _logger);
 
                         pokemonMoves.Add(new PokemonMove

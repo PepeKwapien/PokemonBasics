@@ -66,6 +66,7 @@ namespace PokemonBasics.ExternalApiCrawler
 
             // Mappers
             serviceCollection
+                .AddScoped<SkippedLinks>()
                 .AddScoped<AbilityMapper>()
                 .AddScoped<PokemonAbilityMapper>()
                 .AddScoped<GameMapper>()

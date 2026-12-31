@@ -4,6 +4,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
 using PokemonBasics.ExternalApiCrawler.Mappers;
 using System.Collections.Generic;
+using System.Linq;
 using PokemonBasics.ExternalApiCrawler.DTOs;
 using PokemonBasics.Models.Types;
 using PokemonBasics.ExternalApiCrawler.Helpers;
@@ -36,11 +37,15 @@ namespace PokemonBasics.Tests.ExternalApiCrawler.Mappers
                 {
                     name = _typeName1.ToLower(),
                     names = SingleEnglishNameHelper.Generate(_typeName1),
+                    pokemon = new[] { new TypePokemon { pokemon = new Name { name = "any" } } },
+                    moves = new Name[0],
                 },
                 new PokemonTypeDto()
                 {
                     name = _typeName2.ToLower(),
                     names = SingleEnglishNameHelper.Generate(_typeName2),
+                    pokemon = new[] { new TypePokemon { pokemon = new Name { name = "any" } } },
+                    moves = new Name[0],
                 },
             };
             _pokemonTypes = new List<PokemonType>()
@@ -82,6 +87,50 @@ namespace PokemonBasics.Tests.ExternalApiCrawler.Mappers
                 Assert.AreEqual(_pokemonTypes[i].Name, result[i].Name);
                 Assert.AreEqual(_pokemonTypes[i].Color, result[i].Color);
             }
+        }
+
+        [TestMethod]
+        public void TypesOfPokeApi_AreSavedWhenAPokemonOrAMoveHasThem()
+        {
+            // Arrange
+            _pokemonTypeMapper.SetUp(PokeApiTestData.Load<PokemonTypeDto>("type"));
+
+            // Act
+            string[] result = _pokemonTypeMapper.MapToDb().Select(type => type.Name).ToArray();
+
+            // Assert
+            Assert.AreEqual(19, result.Length);
+            CollectionAssert.Contains(result, "Shadow");
+            CollectionAssert.DoesNotContain(result, "Stellar");
+            CollectionAssert.DoesNotContain(result, "???");
+            _logger.Verify(logger => logger.Info("Type Stellar is left out, because no pokemon and no move has it"), Times.Once);
+            _logger.Verify(logger => logger.Info("Type ??? is left out, because no pokemon and no move has it"), Times.Once);
+            _logger.Verify(logger => logger.Warn(It.IsAny<string>()), Times.Never);
+        }
+
+        [DataTestMethod]
+        [DataRow(1, 0, 1)]
+        [DataRow(0, 1, 1)]
+        [DataRow(0, 0, 0)]
+        public void InventedType_IsSavedOnlyWithAPokemonOrAMove(int pokemons, int moves, int expected)
+        {
+            // Arrange
+            _pokemonTypeMapper.SetUp(new List<PokemonTypeDto>
+            {
+                new PokemonTypeDto
+                {
+                    name = "sound",
+                    names = SingleEnglishNameHelper.Generate("Sound"),
+                    pokemon = Enumerable.Repeat(new TypePokemon(), pokemons).ToArray(),
+                    moves = Enumerable.Repeat(new Name(), moves).ToArray(),
+                }
+            });
+
+            // Act
+            var result = _pokemonTypeMapper.MapToDb();
+
+            // Assert
+            Assert.AreEqual(expected, result.Count);
         }
     }
 }

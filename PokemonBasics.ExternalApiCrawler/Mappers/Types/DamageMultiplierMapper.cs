@@ -21,20 +21,9 @@ namespace PokemonBasics.ExternalApiCrawler.Mappers
         {
             List<DamageMultiplier> damageMultipliers = new List<DamageMultiplier>();
 
-            foreach (PokemonTypeDto typeDto in _pokemonTypesDto)
+            foreach (PokemonTypeDto typeDto in _pokemonTypesDto.Where(PokemonTypeMapper.IsUsed))
             {
-                PokemonType currentType;
-
-                try
-                {
-                    currentType = EntityFinderHelper.FindTypeByNameCaseInsensitive(_dbContext.Types, typeDto.name, _logger);
-                }
-                catch (Exception)
-                {
-                    // Type 'unkown' causing issues
-                    _logger.Warn($"No type with name {typeDto.name} was found. Skipping creating its relations");
-                    continue;
-                }
+                PokemonType currentType = EntityFinderHelper.FindEntityByDtoName(_dbContext.Types, typeDto.name, _pokemonTypesDto, _logger);
 
                 var newDamageMultipliers = CreateAllDamageMultipliersForType(currentType, typeDto.damage_relations, damageMultipliers);
                 damageMultipliers.AddRange(newDamageMultipliers);
@@ -53,6 +42,11 @@ namespace PokemonBasics.ExternalApiCrawler.Mappers
         }
 
         #region Private Methods
+        private bool IsLeftOut(string typeName)
+        {
+            return _pokemonTypesDto.Any(dto => dto.name.Equals(typeName, StringComparison.OrdinalIgnoreCase) && !PokemonTypeMapper.IsUsed(dto));
+        }
+
         private bool DoesDamageMultiplierExist(PokemonType type, PokemonType against, double multiplyValue, List<DamageMultiplier> damageMultipliers)
         {
             var possiblyExistingMultiplier = damageMultipliers.FirstOrDefault(multiplier =>
@@ -76,15 +70,13 @@ namespace PokemonBasics.ExternalApiCrawler.Mappers
 
             foreach(Name typeRelation in typeRelations)
             {
-                PokemonType typeInRelation = EntityFinderHelper.FindTypeByNameCaseInsensitive(_dbContext.Types ,typeRelation.name, _logger);
-
-                if (typeInRelation == null)
+                if (IsLeftOut(typeRelation.name))
                 {
-                    _logger.Warn($"Unknown type {typeRelation.name} couldn't be found." +
-                        $"Skipping creating relation with type {currentType.Name} where damage multiplier equals {multiplyValue}." +
-                        $"Is type {currentType.Name} attacking?: {currentIsAttacking}");
+                    _logger.Info($"Relation of type {currentType.Name} with type {typeRelation.name} is left out, because no pokemon and no move has the second one");
                     continue;
                 }
+
+                PokemonType typeInRelation = EntityFinderHelper.FindEntityByDtoName(_dbContext.Types, typeRelation.name, _pokemonTypesDto, _logger);
 
                 PokemonType attakcingType = currentIsAttacking ? currentType : typeInRelation;
                 PokemonType defendingType = currentIsAttacking ? typeInRelation : currentType;

@@ -2,25 +2,26 @@
 using PokemonBasics.Logger;
 using Microsoft.EntityFrameworkCore;
 using PokemonBasics.Models;
+using PokemonBasics.Models.Abilities;
 using PokemonBasics.Models.Games;
 using PokemonBasics.Models.Pokemons;
-using PokemonBasics.Models.Types;
 using System.Collections.Generic;
 
 namespace PokemonBasics.ExternalApiCrawler.Helpers
 {
     public class EntityFinderHelper
     {
-        public static PokemonType FindTypeByNameCaseInsensitive(DbSet<PokemonType> typeSet, string typeName, ILogger? logger = null)
+        // By the slug and not by the English name, which two abilities can share
+        public static Ability FindAbilityBySlug(DbSet<Ability> abilitySet, string slug, ILogger? logger = null)
         {
-            PokemonType? foundType = typeSet.FirstOrDefault(type => type.Name.ToLower() == typeName.ToLower());
+            Ability? foundAbility = abilitySet.FirstOrDefault(ability => ability.Slug == slug);
 
-            if(foundType == null)
+            if (foundAbility == null)
             {
-                ExceptionHelper.LogAndThrow<Exception>($"Type {typeName} does not exist in the database", logger);
+                ExceptionHelper.LogAndThrow<Exception>($"Ability {slug} does not exist in the database", logger);
             }
 
-            return foundType;
+            return foundAbility;
         }
 
         public static T FindEntityByDtoName<T, TDto>(DbSet<T> dbSet, string simpleName, List<TDto> dtos, ILogger? logger = null)
@@ -66,36 +67,6 @@ namespace PokemonBasics.ExternalApiCrawler.Helpers
             Game? foundGame = gamesSet.FirstOrDefault(game => game.Name.Equals(databaseName));
 
             return foundGame;
-        }
-
-        public static List<Pokemon> FindRegionalFormsInSpecies(
-            DbSet<Pokemon> pokemonSet,
-            string speciesName,
-            List<PokemonSpeciesDto> pokemonSpeciesDtos,
-            ILogger? logger = null)
-        {
-            List<Pokemon> pokemons = new List<Pokemon>();
-
-            PokemonSpeciesDto? matchingSpecies = pokemonSpeciesDtos.FirstOrDefault(psd => psd.name == speciesName);
-
-            if(matchingSpecies == null)
-            {
-                ExceptionHelper.LogAndThrow<Exception>($"No matching pokemon species was found under the name {speciesName}", logger);
-            }
-
-            foreach (var variety in matchingSpecies.varieties)
-            {
-                if (!variety.pokemon.name.Contains("-totem")
-                    && !variety.pokemon.name.Contains("-mega")
-                    && !variety.pokemon.name.Contains("-gmax")
-                    && !variety.pokemon.name.Contains("-eternal")
-                    && !variety.pokemon.name.Contains("-roaming")) // Ignore totems, gmax, megas, roaming gimighoul and floette eternal (like what even is this)
-                {
-                    pokemons.Add(FindPokemonByName(pokemonSet, variety.pokemon.name, logger));
-                }
-            }
-
-            return pokemons;
         }
     }
 }

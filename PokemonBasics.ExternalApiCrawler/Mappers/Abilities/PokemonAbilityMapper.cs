@@ -11,13 +11,11 @@ namespace PokemonBasics.ExternalApiCrawler.Mappers
     {
         private readonly ILogger _logger;
         private IEnumerable<PokemonDto> _pokemonDtos;
-        private List<AbilityDto> _abilityDtos;
 
         public PokemonAbilityMapper(IPokemonDatabaseContext dbContext, ILogger logger) : base(dbContext)
         {
             _logger = logger;
             _pokemonDtos = new List<PokemonDto>();
-            _abilityDtos = new List<AbilityDto>();
         }
 
         public override List<PokemonAbility> MapToDb()
@@ -35,7 +33,7 @@ namespace PokemonBasics.ExternalApiCrawler.Mappers
 
                 foreach (PokemonAbilityDto pokemonAbility in pokemonDto.abilities)
                 {
-                    Ability ability = EntityFinderHelper.FindEntityByDtoName(_dbContext.Abilities, pokemonAbility.ability.name, _abilityDtos, _logger);
+                    Ability ability = EntityFinderHelper.FindAbilityBySlug(_dbContext.Abilities, pokemonAbility.ability.name, _logger);
 
                     pokemonAbilities.Add(new PokemonAbility
                     {
@@ -57,10 +55,9 @@ namespace PokemonBasics.ExternalApiCrawler.Mappers
             return pokemonAbilities;
         }
 
-        public void SetUp(IEnumerable<PokemonDto> pokemons, List<AbilityDto> abilities)
+        public void SetUp(IEnumerable<PokemonDto> pokemons)
         {
             _pokemonDtos = pokemons;
-            _abilityDtos = abilities;
         }
     }
 }

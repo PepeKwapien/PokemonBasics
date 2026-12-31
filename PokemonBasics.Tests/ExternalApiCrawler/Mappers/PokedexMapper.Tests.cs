@@ -8,6 +8,7 @@ using PokemonBasics.Models.Pokedexes;
 using PokemonBasics.Models.Types;
 using Moq;
 using System.Collections.Generic;
+using System.Linq;
 using PokemonBasics.Tests.TestHelpers;
 
 namespace PokemonBasics.Tests.ExternalApiCrawler.Mappers
@@ -16,6 +17,7 @@ namespace PokemonBasics.Tests.ExternalApiCrawler.Mappers
     public class PokedexMapperTests
     {
         private Mock<ILogger> _logger = null!;
+        private SkippedLinks _skippedLinks = null!;
         private Mock<IPokemonDatabaseContext> _databaseContext = null!;
         private List<PokedexDto> _pokedexDtos = null!;
         private Pokedex _expectedPokedex = null!;
@@ -25,6 +27,7 @@ namespace PokemonBasics.Tests.ExternalApiCrawler.Mappers
         public void Initialize()
         {
             _logger = new Mock<ILogger>();
+            _skippedLinks = new SkippedLinks(_logger.Object);
             _databaseContext= new Mock<IPokemonDatabaseContext>();
 
             _pokedexDtos = new List<PokedexDto>()
@@ -61,7 +64,7 @@ namespace PokemonBasics.Tests.ExternalApiCrawler.Mappers
             var pokedexSet = PokemonDbSetHelper.SetUpDbSetMock<Pokedex>(new List<Pokedex>());
             _databaseContext.Setup(dc => dc.Pokedexes).Returns(pokedexSet.Object);
 
-            _mapper = new PokedexMapper(_databaseContext.Object, _logger.Object);
+            _mapper = new PokedexMapper(_databaseContext.Object, _skippedLinks, _logger.Object);
             _mapper.SetUp(_pokedexDtos);
         }
 
@@ -94,6 +97,21 @@ namespace PokemonBasics.Tests.ExternalApiCrawler.Mappers
             Assert.IsNotNull(result);
             Assert.AreEqual(_pokedexDtos.Count, result.Count);
             Assert.IsNull(result[0].Region);
+        }
+
+        [TestMethod]
+        public void UnknownRegion_IsSkippedAndThePokedexIsSaved()
+        {
+            // Arrange
+            _pokedexDtos[0].region = new Name { name = "atlantis" };
+
+            // Act
+            var result = _mapper.MapToDb();
+
+            // Assert
+            Assert.AreEqual(1, result.Count);
+            Assert.IsNull(result[0].Region);
+            CollectionAssert.AreEqual(new[] { "Region of the pokedex Pepedex: the region atlantis is unknown" }, _skippedLinks.Descriptions.ToArray());
         }
     }
 }

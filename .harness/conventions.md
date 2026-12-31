@@ -25,7 +25,7 @@ How code is written here, and the decisions already made. When in doubt, copy th
 - A new mapper is registered in `CrawlerServices`, its table is emptied in `CrawlDatabase.BeginReplacement` (dependent tables first), and it is added to `Orchestrator` in three places: constructor, `SetUpMappers` and the chain (after everything it looks up).
 - Look entities up through `EntityFinderHelper`, English texts through `LanguageVersionHelper`, slugs through `StringHelper.Normalize`.
 - Set both the foreign key and the navigation (`GenerationId` and `Generation`).
-- Log each mapped item at Debug, the saved count at Info, a skipped item at Warn. A broken relation goes through `ExceptionHelper.LogAndThrow`.
+- Log each mapped item at Debug, the saved count at Info, a skipped item at Warn. What PokeAPI leaves open or the crawler doesn't know (a form, a region) goes through `SkippedLinks.Add`, so that it is in the list at the end. Contradictory data goes through `ExceptionHelper.LogAndThrow` and stops the crawl.
 
 ## Models and data access
 
@@ -51,6 +51,8 @@ How code is written here, and the decisions already made. When in doubt, copy th
 - `PokemonBasics.Tests/<Project>/<Folder>/<Class>.Tests.cs`, class `<Class>Tests`, `[TestInitialize]` for shared data, Arrange / Act / Assert comments.
 - Names say the behavior, optionally after the method: `MapsCorrectlyOverWorldEffect`, `FindPokemonByName_ThrowsIf...`.
 - Mock the context with `PokemonDbSetHelper.SetUpDbSetMock(list)`; English names with `SingleEnglishNameHelper.Generate`.
+- Real PokeAPI answers, cut down, are in `TestData/PokeApi` (all evolution chains, species, Pokemon with their forms, types and games). Load them with `PokeApiTestData.Load`.
+- A new DTO field is tested from JSON at least once (`PokemonMoveMapperTests.MapsHowAMoveIsLearned_FromAnAnswerOfPokeApi`): a wrong name gives a null without an error, and a test that fills the DTO itself doesn't notice.
 - A mocked `DbSet` runs in memory, so it doesn't prove that a query translates to SQL. Say so in the report when a query is new.
 - The whole API: `WebApplicationFactory` with mocked repositories (`RequestLogging.Tests.cs`), or as a separate process when the console, the exit code or an unreachable database matters (`ApiProcess`).
 - The whole crawler: `Orchestrator.Tests.cs`, with `FakePokeApi` instead of the network.

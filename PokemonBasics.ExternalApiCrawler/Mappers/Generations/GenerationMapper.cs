@@ -10,11 +10,13 @@ namespace PokemonBasics.ExternalApiCrawler.Mappers
     public class GenerationMapper : Mapper<Generation>
     {
         private readonly ILogger _logger;
+        private readonly SkippedLinks _skippedLinks;
         private List<GenerationDto> _generationDtos;
 
-        public GenerationMapper(IPokemonDatabaseContext dbContext, ILogger logger) : base(dbContext)
+        public GenerationMapper(IPokemonDatabaseContext dbContext, SkippedLinks skippedLinks, ILogger logger) : base(dbContext)
         {
             _logger = logger;
+            _skippedLinks = skippedLinks;
             _generationDtos = new List<GenerationDto>();
         }
 
@@ -25,14 +27,14 @@ namespace PokemonBasics.ExternalApiCrawler.Mappers
             foreach (GenerationDto generationDto in _generationDtos)
             {
                 string name = LanguageVersionHelper.FindEnglishVersion(generationDto.names).name;
-                Regions region = EnumHelper.GetEnumValueFromKey<Regions>(generationDto.main_region.name, _logger);
+                Regions? region = RegionHelper.FindRegion(generationDto.main_region.name, $"the generation {name}", _skippedLinks);
 
                 generations.Add(new Generation
                 {
                     Name = name,
                     Region = region,
                 });
-                _logger.Debug($"Mapped generation {name} in a region {region}");
+                _logger.Debug($"Mapped generation {name} in a region {(region != null ? region : "Unknown")}");
             }
 
             _dbContext.Generations.AddRange(generations);
