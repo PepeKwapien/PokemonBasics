@@ -1,6 +1,6 @@
 # Features
 
-What exists and how it behaves, and the index of contracts. Update it in every change that alters behavior.
+What exists and how it behaves, and the index of contracts. Update it in every change that alters behavior. Ideas for later are in [ideas.md](ideas.md).
 
 ## Contract index
 
