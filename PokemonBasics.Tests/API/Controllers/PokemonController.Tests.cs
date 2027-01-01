@@ -297,6 +297,9 @@ namespace PokemonBasics.Tests.API.Controllers
             _pokemonTypeService.Setup(pts => pts.GetDefensiveCharacteristics("Fire", null)).Returns(_defensiveStats);
             _pokemonTypeService.Setup(pts => pts.GetTypeCharacteristic("Fire")).Returns(_firstType);
 
+            List<PokemonFormDto> forms = new() { new() { Name = pokemon.Name, Image = pokemon.Sprite }, new() { Name = "Other form" } };
+            _pokemonService.Setup(ps => ps.GetForms(pokemon)).Returns(forms);
+
             PokemonGeneralDto expected = new()
             {
                 Name = pokemon.Name,
@@ -311,7 +314,8 @@ namespace PokemonBasics.Tests.API.Controllers
                 Abilities = abilities,
                 DefensiveRelations = _defensiveStats,
                 PrimaryType = _firstType,
-                SecondaryType = null
+                SecondaryType = null,
+                Forms = forms
             };
 
             // Act
@@ -379,6 +383,9 @@ namespace PokemonBasics.Tests.API.Controllers
             _pokemonTypeService.Setup(pts => pts.GetTypeCharacteristic("Grass")).Returns(_firstType);
             _pokemonTypeService.Setup(pts => pts.GetTypeCharacteristic("Poison")).Returns(_secondType);
 
+            List<PokemonFormDto> forms = new() { new() { Name = pokemon.Name, Image = pokemon.Sprite }, new() { Name = "Other form" } };
+            _pokemonService.Setup(ps => ps.GetForms(pokemon)).Returns(forms);
+
             PokemonGeneralDto expected = new()
             {
                 Name = pokemon.Name,
@@ -393,7 +400,8 @@ namespace PokemonBasics.Tests.API.Controllers
                 Abilities = abilities,
                 DefensiveRelations = _defensiveStats,
                 PrimaryType = _firstType,
-                SecondaryType = _secondType
+                SecondaryType = _secondType,
+                Forms = forms
             };
 
             // Act

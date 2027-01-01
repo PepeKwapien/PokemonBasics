@@ -43,5 +43,23 @@ namespace PokemonBasics.API.Repositories
                 .Take(size)
                 .ToArray();
         }
+
+        // All alternate forms of the species, whether the Pokemon is its default one or a form itself
+        public List<AlternateForm> GetAlternateFormsOfSpecies(Guid pokemonId)
+        {
+            IQueryable<Guid> originalId = _databaseContext.AlternateForms
+                .Where(form => form.OriginalId == pokemonId || form.VariantId == pokemonId)
+                .Select(form => form.OriginalId);
+
+            return _databaseContext.AlternateForms
+                .Include(form => form.Original)
+                .ThenInclude(pokemon => pokemon.PokemonAbilities)
+                .Include(form => form.Variant)
+                .ThenInclude(pokemon => pokemon.PokemonAbilities)
+                .Where(form => originalId.Contains(form.OriginalId))
+                // A species has few forms and abilities, so their combinations are few rows too. Without this EF logs a warning
+                .AsSingleQuery()
+                .ToList();
+        }
     }
 }

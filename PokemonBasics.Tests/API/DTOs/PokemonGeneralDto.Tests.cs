@@ -43,9 +43,10 @@ namespace PokemonBasics.Tests.API.DTOs
             PokemonDefensiveCharacteristics defensiveCharacteristics = new PokemonDefensiveCharacteristics();
             PokemonTypeCharacteristics primaryCharacteristics = new PokemonTypeCharacteristics();
             PokemonTypeCharacteristics secondarayCharacteristics = new PokemonTypeCharacteristics();
+            List<PokemonFormDto> forms = new List<PokemonFormDto>();
 
             // Act
-            var result = PokemonGeneralDto.FromPokemonAbilitiesAndTypes(pokemon, abilities, defensiveCharacteristics, primaryCharacteristics, secondarayCharacteristics);
+            var result = PokemonGeneralDto.FromPokemonAbilitiesAndTypes(pokemon, abilities, defensiveCharacteristics, primaryCharacteristics, secondarayCharacteristics, forms);
 
             // Assert
             Assert.IsNotNull(result);
@@ -62,6 +63,35 @@ namespace PokemonBasics.Tests.API.DTOs
             Assert.IsTrue(defensiveCharacteristics == result.DefensiveRelations);
             Assert.IsTrue(primaryCharacteristics == result.PrimaryType);
             Assert.IsTrue(secondarayCharacteristics == result.SecondaryType);
+            Assert.IsTrue(forms == result.Forms);
+        }
+
+        [DataTestMethod]
+        [DataRow(true, "Charizard", "Charizard Gmax")]
+        [DataRow(false, "Charizard Gmax", "Charizard")]
+        [DataRow(false, "Charizard")]
+        [DataRow(false)]
+        public void Equals_ComparesTheFormsAndTheirOrder(bool expected, params string[] otherForms)
+        {
+            // Arrange
+            PokemonGeneralDto firstItem = CreateWithForms("Charizard", "Charizard Gmax");
+            PokemonGeneralDto secondItem = CreateWithForms(otherForms);
+
+            // Act
+            var result = firstItem.Equals(secondItem);
+
+            // Assert
+            Assert.AreEqual(expected, result);
+        }
+
+        private static PokemonGeneralDto CreateWithForms(params string[] names)
+        {
+            return new PokemonGeneralDto()
+            {
+                DefensiveRelations = new(),
+                PrimaryType = new(),
+                Forms = names.Select(name => new PokemonFormDto() { Name = name }).ToList()
+            };
         }
 
         [TestMethod]

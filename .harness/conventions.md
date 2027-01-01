@@ -41,7 +41,7 @@ How code is written here, and the decisions already made. When in doubt, copy th
 - Controller → service → repository. The controller validates and picks the status code, the service holds the logic, only the repository uses the db context. `PokemonController.GetGeneralInformation` with its services is the reference.
 - Return DTOs built by a static `From...` method (`PokemonSearchItemDto.FromPokemon`), never entities. `random` is an old exception.
 - DTOs override `Equals` because the tests compare them; a new field goes in there too (and `GetHashCode` in new classes).
-- Load what the caller needs with `Include`. Filter in the database (before `AsEnumerable`) when the condition translates to SQL.
+- Load what the caller needs with `Include`. Filter in the database (before `AsEnumerable`) when the condition translates to SQL. Two collections in one query need `AsSingleQuery` or `AsSplitQuery`, otherwise EF logs a warning.
 - Names from the user are compared ignoring case.
 - Log through `ILogger<T>` with a message template (`"Pokemon {PokemonName} ..."`), never an interpolated string: values from the user are escaped only as template values. Never log connection strings or SQL values.
 - Not found is `NotFound()`, bad input `BadRequest()`. No exception texts in responses.
@@ -55,7 +55,7 @@ How code is written here, and the decisions already made. When in doubt, copy th
 - Real PokeAPI answers, cut down, are in `TestData/PokeApi` (all evolution chains, species, Pokemon with their forms, the forms of non-default varieties, types and games). Load them with `PokeApiTestData.Load`.
 - A new DTO field is tested from JSON at least once (`PokemonMoveMapperTests.MapsHowAMoveIsLearned_FromAnAnswerOfPokeApi`): a wrong name gives a null without an error, and a test that fills the DTO itself doesn't notice.
 - A mocked `DbSet` runs in memory, so it doesn't prove that a query translates to SQL. Say so in the report when a query is new.
-- The whole API: `WebApplicationFactory` with mocked repositories (`RequestLogging.Tests.cs`), or as a separate process when the console, the exit code or an unreachable database matters (`ApiProcess`).
+- The whole API: `WebApplicationFactory` with mocked repositories (`RequestLogging.Tests.cs`) or a mocked context (`GeneralInformation.Tests.cs`, for the exact JSON), or as a separate process when the console, the exit code or an unreachable database matters (`ApiProcess`).
 - The whole crawler: `Orchestrator.Tests.cs`, with `FakePokeApi` instead of the network.
 - Tests never call PokeAPI or a real database.
 

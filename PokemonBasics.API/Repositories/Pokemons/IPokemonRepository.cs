@@ -7,5 +7,6 @@ namespace PokemonBasics.API.Repositories
         Pokemon? GetByName(string name);
         List<Pokemon> GetPokemonsSimilarNames(string name, int levenshteinDistance = 3);
         Pokemon[] GetRandomPokemons(int size);
+        List<AlternateForm> GetAlternateFormsOfSpecies(Guid pokemonId);
     }
 }

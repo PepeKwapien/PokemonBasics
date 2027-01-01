@@ -10,6 +10,7 @@ What exists and how it behaves, and the index of contracts. Update it in every c
 | 002 | [A crawl with low memory use that keeps the old data when it fails](contracts/002-lightweight-safe-crawl/contract.md) | done |
 | 003 | [Current Pokemon data with correct evolutions](contracts/003-current-data-and-evolutions/contract.md) | done |
 | 004 | [Megas and other alternate forms with their kind and base](contracts/004-alternate-form-links/contract.md) | done |
+| 005 | [The alternate forms of a Pokemon in the general information](contracts/005-serve-alternate-forms/contract.md) | done |
 
 ## Done
 
@@ -37,6 +38,10 @@ The crawler fills all tables listed in [map.md](map.md#database-tables) from Pok
 - `defensiveRelations`: every type sorted by the damage it does to this Pokemon, with both of its types multiplied: `no`, `quarter`, `half`, `neutral`, `double`, `quadruple`. The types "Shadow" and "???" are left out of `neutral`.
 - `primaryType`, `secondaryType` (null when there is none): each type's own relations, attacking (`…To`) and defending (`…From`). A type related to itself appears in both lists.
 - Abilities don't change the relations (Levitate still shows Ground).
+- `forms`: name and image (null without a sprite) of the Pokemon it can be switched to, itself included. The default Pokemon of the species, then Mega, Gigantamax, Regional, Other, Totem; by name within a kind.
+  - A form with the same types, abilities and base stats as one before it is left out. Never left out: Gigantamax forms (which don't push out others either) and the requested Pokemon, so Pikachu Libre is only in its own list.
+  - Empty, never null, when there is nothing to switch to (Spiritomb, Koraidon).
+  - Needs a crawl made after the migration of contract 004: older rows have no kind.
 
 ### Random Pokemon (`GET /pokemon/random?size=n`)
 - `size` different Pokemon, 1 by default; `size < 1` returns 400. No upper limit.
@@ -52,4 +57,4 @@ The crawler fills all tables listed in [map.md](map.md#database-tables) from Pok
 
 ## In the database, but not served by the API
 
-Evolutions, moves and how they are learned, alternate forms with their kind, pokedexes other than the national number, games and versions, generations, pokeballs, shiny sprites, height, weight, habitat, egg groups, legendary / mythical / baby flags, hidden abilities, overworld effects.
+Evolutions, moves and how they are learned, the kind and region of an alternate form and the Pokemon it changes from, pokedexes other than the national number, games and versions, generations, pokeballs, shiny sprites, height, weight, habitat, egg groups, legendary / mythical / baby flags, hidden abilities, overworld effects.

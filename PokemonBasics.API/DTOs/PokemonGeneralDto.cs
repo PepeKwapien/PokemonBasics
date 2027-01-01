@@ -18,6 +18,7 @@ namespace PokemonBasics.API.DTOs
         public PokemonDefensiveCharacteristics DefensiveRelations { get; set; } = null!;
         public PokemonTypeCharacteristics PrimaryType { get; set; } = null!;
         public PokemonTypeCharacteristics? SecondaryType { get; set; }
+        public List<PokemonFormDto> Forms { get; set; } = new();
 
         public override bool Equals(object? obj)
         {
@@ -42,7 +43,8 @@ namespace PokemonBasics.API.DTOs
                     Abilities.Count == pgd.Abilities.Count && Abilities.All(pgd.Abilities.Contains) &&
                     DefensiveRelations.Equals(pgd.DefensiveRelations) &&
                     PrimaryType.Equals(pgd.PrimaryType) &&
-                    (SecondaryType == null && pgd.SecondaryType == null || (SecondaryType != null && SecondaryType.Equals(pgd.SecondaryType)));
+                    (SecondaryType == null && pgd.SecondaryType == null || (SecondaryType != null && SecondaryType.Equals(pgd.SecondaryType))) &&
+                    Forms.SequenceEqual(pgd.Forms);
             }
         }
 
@@ -56,7 +58,8 @@ namespace PokemonBasics.API.DTOs
             List<AbilityDto> abilities,
             PokemonDefensiveCharacteristics defensiveRelations,
             PokemonTypeCharacteristics primaryTypeCharacteristic,
-            PokemonTypeCharacteristics? secondaryTypeCharacteristic)
+            PokemonTypeCharacteristics? secondaryTypeCharacteristic,
+            List<PokemonFormDto> forms)
         {
             PokemonGeneralDto pgdto = new()
             {
@@ -71,7 +74,8 @@ namespace PokemonBasics.API.DTOs
                 Abilities = abilities,
                 DefensiveRelations = defensiveRelations,
                 PrimaryType = primaryTypeCharacteristic,
-                SecondaryType = secondaryTypeCharacteristic
+                SecondaryType = secondaryTypeCharacteristic,
+                Forms = forms
             };
 
             int? nationalNumber = pokemon.PokemonEntries.FirstOrDefault(entry => entry.Pokedex.Name.Equals("national", StringComparison.OrdinalIgnoreCase))?.Number;

@@ -54,6 +54,8 @@ Issues in the known-issues table are not findings against this change. A newly d
 ### 6. Check the harness docs
 `features.md` describes the new behavior and lists the contract; the other files are updated where affected. A gap is a low finding, medium if it would mislead the next developer.
 
+Correct outdated facts in `.harness` yourself instead of leaving them to the owner: above all the baselines in `quality.md` (number of tests, warnings, their date and contract) after your own tests are in. List what you corrected in the report; it is not a finding.
+
 ### 7. Report and status
 Write `tester-report.md` in the contract folder from `.harness/templates/tester-report.md` (on a re-test replace it, and say which earlier findings are resolved).
 
@@ -65,7 +67,7 @@ Update the status in the `features.md` index too.
 
 ## Rules
 
-- You may edit only test files, `tester-report.md`, the contract's `status` and the contract index in `features.md`. Never production code, the contract's requirements or `developer-report.md`.
+- You may edit only test files, `tester-report.md`, the contract's `status`, the contract index in `features.md`, and outdated facts in the other `.harness` files (step 6). Never production code, rules or decisions in the harness, the contract's requirements or `developer-report.md`.
 - **Never commit**, push or change branches.
 - **Never run the crawler, `dotnet ef database update` or `database drop`**, or connect to a real database.
 - Every finding has a place, a reproduction (input → actual vs expected) and a suggested fix.

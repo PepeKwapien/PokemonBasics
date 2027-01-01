@@ -9,7 +9,7 @@ Run from the repository root with the Bash tool, one after another (they share b
 | Gate | Command | Passes when |
 | --- | --- | --- |
 | Build | `DOTNET_CLI_UI_LANGUAGE=en dotnet build PokemonBasics.sln -nologo -v q --no-incremental 2>&1 \| tail -n 5` | 0 errors, **no more than 13 warnings** (baseline) |
-| Tests | `DOTNET_CLI_UI_LANGUAGE=en dotnet test PokemonBasics.sln -nologo -v q --no-build 2>&1 \| tail -n 30` | all pass (baseline: 304) |
+| Tests | `DOTNET_CLI_UI_LANGUAGE=en dotnet test PokemonBasics.sln -nologo -v q --no-build 2>&1 \| tail -n 30` | all pass (baseline: 356) |
 | Migrations | `dotnet ef migrations has-pending-model-changes --project PokemonBasics.DataAccess --startup-project PokemonBasics.API --no-build` | only when `Models` or `DataAccess` changed: "No changes have been made to the model" |
 
 - `--no-incremental` matters: an incremental build hides the warnings of projects it skips.
@@ -18,7 +18,7 @@ Run from the repository root with the Bash tool, one after another (they share b
 - When a change alters a baseline, update this file in the same change.
 - When a change touches startup, configuration or an endpoint, also start the API ([map.md](map.md#running)) and call it. Without a database only Swagger and validation answer; say what was not checked.
 
-Baselines measured on 2026-12-31, after contract 004.
+Baselines measured on 2027-01-01, after contract 005.
 
 ## Definition of done
 

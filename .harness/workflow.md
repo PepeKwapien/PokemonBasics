@@ -51,7 +51,7 @@ Creates the folder from the template and fills it in by asking questions. The ow
 Read the summary, decisions and assumptions, and follow **How to verify manually**. For changes: `/develop <NNN> <feedback>`.
 
 ### 4. Testing (tester): `/test-feature <NNN>`
-Runs all gates again, checks every acceptance criterion with evidence, reviews the diff, fills gaps in the tests (test files only) and writes `tester-report.md`:
+Runs all gates again, checks every acceptance criterion with evidence, reviews the diff, fills gaps in the tests (test files only), brings the facts in the harness up to date (such as the number of tests) and writes `tester-report.md`:
 
 - `PASS`: status `done`.
 - `PASS WITH NOTES`: only minor notes; status `done`.
@@ -62,6 +62,7 @@ Commit the change together with its contract folder. If the report says so, appl
 
 ## Keeping the harness alive
 
+- After each contract the harness is up to date without the owner asking: baselines, contract index, features, map. The developer updates it with the change, the tester corrects what its own tests changed or what was missed.
 - Something non-obvious an agent learns (a PokeAPI quirk, a new pattern) goes into the matching file in the same change.
 - A correction from the owner that should always apply goes into [conventions.md](conventions.md), not only into the chat.
 - Keep files short and current; delete what no longer applies.
