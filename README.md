@@ -51,6 +51,65 @@ To run it simply provide connection string to the database you have filled previ
 
 When using docker provide the DB_CONNECTION_STRING env (a Postgres connection string)
 
+## Development setup
+
+Postgres runs in Docker, the API in a terminal. Use it to check a feature, or to give another app (e.g. PokeWeakness) an API to talk to. You need Docker Desktop and the .NET 10 SDK. Run the commands in the root of the repository
+
+### Every day
+
+```
+docker compose -f docker-compose.dev.yml up -d --wait
+dotnet run --project PokemonBasics.API
+```
+
+In VS Code press <b>F5</b> (`API + database`): it starts the database, builds the API, runs it with the debugger and opens Swagger
+
+| What | Where |
+| --- | --- |
+| API | `https://localhost:7237` (the address PokeWeakness calls) and `http://localhost:5112` |
+| Swagger | `https://localhost:7237/swagger` |
+| Database | `Host=localhost;Port=5433;Database=pokemon;Username=pokemon`, no password, reachable only from this computer |
+
+For PokeWeakness, run `npm start` in its own folder and open `http://localhost:4200`
+
+`Ctrl+C` stops the API. To stop the database (the task `db: stop` in VS Code does the same):
+
+```
+docker compose -f docker-compose.dev.yml down
+```
+
+The data stays in a Docker volume. <b>`down -v` deletes it</b>, and you have to fill the database again
+
+### Once per computer
+
+1. Tell the API where the database is. The setting is saved in your user profile, outside of the repository, and is used only in the Development environment. The `DB_CONNECTION_STRING` variable wins over it
+
+   ```
+   dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Port=5433;Database=pokemon;Username=pokemon" --project PokemonBasics.API
+   ```
+
+2. Trust the development certificate, otherwise the browser blocks the calls of PokeWeakness: `dotnet dev-certs https --trust`
+
+3. Start the database, create its tables and fill them. `AnswerFiles:Reuse` uses the files of an earlier crawl in `PokeApiAnswers` and downloads the missing ones. `dotnet ef` is installed as in the [README of the crawler](PokemonBasics.ExternalApiCrawler/README.md#before-the-first-run)
+
+   ```
+   docker compose -f docker-compose.dev.yml up -d --wait
+   dotnet restore
+   dotnet ef database update --project PokemonBasics.DataAccess --startup-project PokemonBasics.API --connection "Host=localhost;Port=5433;Database=pokemon;Username=pokemon"
+   dotnet run --project PokemonBasics.ExternalApiCrawler -- --AnswerFiles:Reuse=true "--ConnectionStrings:DefaultDatabase=Host=localhost;Port=5433;Database=pokemon;Username=pokemon"
+   ```
+
+Repeat the `dotnet ef` command after a new migration, and the crawl when the change needs one
+
+### When something is wrong
+
+| What you see | What to do |
+| --- | --- |
+| `relation "Pokemons" does not exist` in the terminal, status 500 | The database has no tables: step 3 |
+| Empty search results | The database has tables but no data: the crawl of step 3 |
+| `Failed to connect to 127.0.0.1:5433` | Start the database |
+| `<EDIT_DB>` or port `5432` in the message of a failed connection | The API doesn't know the database: step 1 |
+
 ## Logging
 
 The API and the crawler log to the console and to a daily file in the `Logs` folder. The `LoggerSettings` section of their `appsettings.json` turns each of them on or off and sets its minimum level (`Debug`, `Information`, `Warning`, `Error`), the folder and the number of files to keep

@@ -15,28 +15,29 @@ services:
     #   - pokemon-api-logs:/app/Logs
     restart: unless-stopped
     networks:
-       - pokemon-basic-network
-       - pokeweakness-network
+      - pokemon-basic-network
+      - pokeweakness-network
 
   pokemon-db:
-     image: postgres:latest
-     container_name: pokemon-db
-     ports:
-       - "5432:5432"
-     environment:
-       - POSTGRES_USER=<EDIT_USER>
-       - POSTGRES_PASSWORD=<EDIT_PASSWORD>
-       - POSTGRES_DB=<EDIT_DB>
-     volumes:
-       - pokemon-db-data:/var/lib/postgresql/data
-     restart: unless-stopped
-     networks:
-       - pokemon-basic-network
+    # Pinned: a new major version of Postgres can't read the data of an older one
+    image: postgres:18.4
+    container_name: pokemon-db
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=<EDIT_USER>
+      - POSTGRES_PASSWORD=<EDIT_PASSWORD>
+      - POSTGRES_DB=<EDIT_DB>
+    volumes:
+      - pokemon-db-data:/var/lib/postgresql
+    restart: unless-stopped
+    networks:
+      - pokemon-basic-network
 
 volumes:
   pokemon-db-data:
   # pokemon-api-logs:
-  
+
 networks:
   pokemon-basic-network:
     driver: bridge
@@ -44,4 +45,3 @@ networks:
   pokeweakness-network:
     driver: bridge
     name: pokeweakness-network
-    

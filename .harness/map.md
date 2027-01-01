@@ -38,7 +38,7 @@ What each one does exactly: [features.md](features.md). Swagger UI is at `/swagg
 
 | Key | Meaning |
 | --- | --- |
-| `DB_CONNECTION_STRING` (environment) | Postgres connection string. Wins over `ConnectionStrings:Default`, which holds only placeholders |
+| `DB_CONNECTION_STRING` (environment) | Postgres connection string. Wins over `ConnectionStrings:Default`, which holds only placeholders; in Development the user secrets can replace them |
 | `Cors:PokeWeakness:Name` / `Url` | The one allowed CORS origin (`http://localhost:4200`) |
 | `LoggerSettings` | See [Logging](#logging). `appsettings.Docker.json` turns the file off |
 
@@ -66,7 +66,9 @@ Migrations, written for **Postgres**: `20250206221023_Init`, `20261230233150_Cur
 cd PokemonBasics.API && ASPNETCORE_ENVIRONMENT=Development ASPNETCORE_URLS=http://localhost:5199 dotnet run --no-launch-profile
 ```
 
-Start it from the `PokemonBasics.API` folder: started elsewhere it finds no `appsettings.json` and crashes on the missing CORS policy name. The normal launch profile uses `https://localhost:7237` (what PokeWeakness calls in development) and `http://localhost:5112`.
+Its working directory must be the `PokemonBasics.API` folder, otherwise it finds no `appsettings.json` and crashes on the missing CORS policy name. `dotnet run --project PokemonBasics.API` takes care of that itself; the built `.dll` doesn't. The normal launch profile uses `https://localhost:7237` (what PokeWeakness calls in development) and `http://localhost:5112`.
+
+**Development database:** `docker compose -f docker-compose.dev.yml up -d --wait` starts Postgres only (container `pokemon-dev-db`, `localhost:5433`, database and user `pokemon`, no password, data in the volume `pokemon-dev_db-data`). The API reaches it through `ConnectionStrings:Default` in the user secrets of the owner's computer. In VS Code, F5 (`.vscode/launch.json`) starts both. Commands and first-time setup: [README](../README.md#development-setup). The owner fills this database too; `down -v` deletes its data.
 
 **Docker:** `PokemonBasics.API/Dockerfile`, built from the repository root, port 8080. `PokemonBasics.API/docker-compose.yml` runs the API and Postgres; its connection string, user, password and database are placeholders to fill in locally. PokeWeakness' container reaches the API as `pokemon-api:8080` over the `pokeweakness-network`.
 

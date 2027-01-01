@@ -1,0 +1,26 @@
+# Database for development. The API runs outside Docker: see "Development setup" in README.md
+name: pokemon-dev
+
+services:
+  db:
+    # Pinned: a new major version of Postgres can't read the data of an older one
+    image: postgres:18.4
+    container_name: pokemon-dev-db
+    # 5433, so that it runs next to another Postgres. Only this computer can connect, so it needs no password
+    ports:
+      - "127.0.0.1:5433:5432"
+    environment:
+      POSTGRES_USER: pokemon
+      POSTGRES_DB: pokemon
+      POSTGRES_HOST_AUTH_METHOD: trust
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      # Over TCP: while Postgres sets itself up, it answers on the socket only
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "pokemon", "-d", "pokemon"]
+      interval: 1s
+      timeout: 3s
+      retries: 60
+
+volumes:
+  db-data:

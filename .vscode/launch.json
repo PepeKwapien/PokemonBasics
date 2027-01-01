@@ -1,0 +1,21 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "API + database",
+      "type": "coreclr",
+      "request": "launch",
+      "preLaunchTask": "db: start, api: build",
+      "program": "${workspaceFolder}/PokemonBasics.API/bin/Debug/net10.0/PokemonBasics.API.dll",
+      "cwd": "${workspaceFolder}/PokemonBasics.API",
+      // The addresses and the environment come from Properties/launchSettings.json
+      "launchSettingsProfile": "PokemonBasics.API",
+      "console": "integratedTerminal",
+      "serverReadyAction": {
+        "action": "openExternally",
+        "pattern": "Now listening on:",
+        "uriFormat": "https://localhost:7237/swagger"
+      }
+    }
+  ]
+}
