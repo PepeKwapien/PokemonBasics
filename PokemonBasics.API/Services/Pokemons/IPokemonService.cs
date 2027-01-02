@@ -9,5 +9,6 @@ namespace PokemonBasics.API.Services
         PokemonSearchItemDto[] GetPokemonsSearchItemsWithSimilarNames(string name, int levenshteinDistance = 3);
         Pokemon[] GetRandomPokemons(int size);
         List<PokemonFormDto> GetForms(Pokemon pokemon);
+        EvolutionFamilyDto? GetEvolutionFamily(Pokemon pokemon);
     }
 }

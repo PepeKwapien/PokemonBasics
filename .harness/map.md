@@ -24,12 +24,12 @@ Projects, their folders and assemblies are named `PokemonBasics.<Name>`. The har
 
 ## API
 
-`Controllers/` → `Services/` → `Repositories/` → `IPokemonDatabaseContext`. `DTOs/` and `Models/` hold response shapes, `Helpers/` static helpers. Everything is registered in `Program.cs`. JSON is camelCase (ASP.NET Core default).
+`Controllers/` → `Services/` → `Repositories/` → `IPokemonDatabaseContext`. `DTOs/` and `Models/` hold response shapes (`Models/` also what a query returns when it isn't an entity: `EvolutionLink`, `EvolutionFamilyMember`), `Helpers/` static helpers. Everything is registered in `Program.cs`. JSON is camelCase (ASP.NET Core default).
 
 | Endpoint | Behavior |
 | --- | --- |
 | `GET /pokemon/search/{pokemonName}` | `PokemonSearchItemDto[]`: name, image, national number |
-| `GET /pokemon/general/{pokemonName}` | `PokemonGeneralDto`: stats, abilities, defensive relations, type characteristics, alternate forms; 404 when unknown |
+| `GET /pokemon/general/{pokemonName}` | `PokemonGeneralDto`: stats, abilities, defensive relations, type characteristics, alternate forms, evolution family; 404 when unknown |
 | `GET /pokemon/random?size=1` | `Pokemon[]`: raw entities; 400 when `size < 1` |
 
 What each one does exactly: [features.md](features.md). Swagger UI is at `/swagger` in the Development and Docker environments; the JSON is served in all of them.

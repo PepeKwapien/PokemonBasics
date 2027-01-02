@@ -19,6 +19,8 @@ namespace PokemonBasics.API.DTOs
         public PokemonTypeCharacteristics PrimaryType { get; set; } = null!;
         public PokemonTypeCharacteristics? SecondaryType { get; set; }
         public List<PokemonFormDto> Forms { get; set; } = new();
+        // Null when there is no evolution to show
+        public EvolutionFamilyDto? EvolutionFamily { get; set; }
 
         public override bool Equals(object? obj)
         {
@@ -44,7 +46,8 @@ namespace PokemonBasics.API.DTOs
                     DefensiveRelations.Equals(pgd.DefensiveRelations) &&
                     PrimaryType.Equals(pgd.PrimaryType) &&
                     (SecondaryType == null && pgd.SecondaryType == null || (SecondaryType != null && SecondaryType.Equals(pgd.SecondaryType))) &&
-                    Forms.SequenceEqual(pgd.Forms);
+                    Forms.SequenceEqual(pgd.Forms) &&
+                    Equals(EvolutionFamily, pgd.EvolutionFamily);
             }
         }
 
@@ -59,7 +62,8 @@ namespace PokemonBasics.API.DTOs
             PokemonDefensiveCharacteristics defensiveRelations,
             PokemonTypeCharacteristics primaryTypeCharacteristic,
             PokemonTypeCharacteristics? secondaryTypeCharacteristic,
-            List<PokemonFormDto> forms)
+            List<PokemonFormDto> forms,
+            EvolutionFamilyDto? evolutionFamily)
         {
             PokemonGeneralDto pgdto = new()
             {
@@ -75,7 +79,8 @@ namespace PokemonBasics.API.DTOs
                 DefensiveRelations = defensiveRelations,
                 PrimaryType = primaryTypeCharacteristic,
                 SecondaryType = secondaryTypeCharacteristic,
-                Forms = forms
+                Forms = forms,
+                EvolutionFamily = evolutionFamily
             };
 
             int? nationalNumber = pokemon.PokemonEntries.FirstOrDefault(entry => entry.Pokedex.Name.Equals("national", StringComparison.OrdinalIgnoreCase))?.Number;

@@ -54,8 +54,9 @@ namespace PokemonBasics.API.Controllers
             PokemonTypeCharacteristics primaryTypeCharacteristic = _pokemonTypeService.GetTypeCharacteristic(primaryTypeName);
             PokemonTypeCharacteristics? secondaryTypeCharacteristic = string.IsNullOrEmpty(secondaryTypeName) ? null : _pokemonTypeService.GetTypeCharacteristic(secondaryTypeName);
             List<PokemonFormDto> forms = _pokemonService.GetForms(pokemon);
+            EvolutionFamilyDto? evolutionFamily = _pokemonService.GetEvolutionFamily(pokemon);
 
-            return Ok(PokemonGeneralDto.FromPokemonAbilitiesAndTypes(pokemon, abilities, defensiveRelations, primaryTypeCharacteristic, secondaryTypeCharacteristic, forms));
+            return Ok(PokemonGeneralDto.FromPokemonAbilitiesAndTypes(pokemon, abilities, defensiveRelations, primaryTypeCharacteristic, secondaryTypeCharacteristic, forms, evolutionFamily));
         }
 
         [Route("random")]

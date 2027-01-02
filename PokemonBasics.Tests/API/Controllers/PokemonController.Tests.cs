@@ -300,6 +300,9 @@ namespace PokemonBasics.Tests.API.Controllers
             List<PokemonFormDto> forms = new() { new() { Name = pokemon.Name, Image = pokemon.Sprite }, new() { Name = "Other form" } };
             _pokemonService.Setup(ps => ps.GetForms(pokemon)).Returns(forms);
 
+            EvolutionFamilyDto evolutionFamily = new() { Name = pokemon.Name, EvolvesInto = new() { new() { Name = "Next one" } } };
+            _pokemonService.Setup(ps => ps.GetEvolutionFamily(pokemon)).Returns(evolutionFamily);
+
             PokemonGeneralDto expected = new()
             {
                 Name = pokemon.Name,
@@ -315,7 +318,8 @@ namespace PokemonBasics.Tests.API.Controllers
                 DefensiveRelations = _defensiveStats,
                 PrimaryType = _firstType,
                 SecondaryType = null,
-                Forms = forms
+                Forms = forms,
+                EvolutionFamily = evolutionFamily
             };
 
             // Act
@@ -386,6 +390,9 @@ namespace PokemonBasics.Tests.API.Controllers
             List<PokemonFormDto> forms = new() { new() { Name = pokemon.Name, Image = pokemon.Sprite }, new() { Name = "Other form" } };
             _pokemonService.Setup(ps => ps.GetForms(pokemon)).Returns(forms);
 
+            EvolutionFamilyDto evolutionFamily = new() { Name = pokemon.Name, EvolvesInto = new() { new() { Name = "Next one" } } };
+            _pokemonService.Setup(ps => ps.GetEvolutionFamily(pokemon)).Returns(evolutionFamily);
+
             PokemonGeneralDto expected = new()
             {
                 Name = pokemon.Name,
@@ -401,7 +408,8 @@ namespace PokemonBasics.Tests.API.Controllers
                 DefensiveRelations = _defensiveStats,
                 PrimaryType = _firstType,
                 SecondaryType = _secondType,
-                Forms = forms
+                Forms = forms,
+                EvolutionFamily = evolutionFamily
             };
 
             // Act

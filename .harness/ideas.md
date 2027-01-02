@@ -34,6 +34,6 @@ The speed of a crawl therefore depends on how fast the database answers one smal
 
 ## Smaller ideas
 
-- **I3. Serve evolutions** through the API. They are only in the database today.
+- **I3. Serve how a Pokemon evolves** (methods, levels, items, conditions, games) through the API. `general` has only the family.
 - **I4. A form's own generation.** Generation comes from the species, so Raticate Alola has generation 1 instead of 7. `pokemon-form` names the version group that introduced a form.
 - **I5. Which games a Pokemon is in.** Use `PokemonMoves`, not the pokedexes: those list species, so Raticate Alola would seem to be in Red & Blue. 34 Pokemon have no moves (such as Charizard Gmax) and need a rule.

@@ -1,6 +1,7 @@
 ﻿using PokemonBasics.Models.Enums;
 using PokemonBasics.Models.Pokemons;
 using PokemonBasics.API.DTOs;
+using PokemonBasics.API.Models;
 using PokemonBasics.API.Repositories;
 
 namespace PokemonBasics.API.Services
@@ -75,6 +76,72 @@ namespace PokemonBasics.API.Services
             }
 
             return listed.Count == 1 ? new List<PokemonFormDto>() : listed.Select(PokemonFormDto.FromPokemon).ToList();
+        }
+
+        // All Pokemon linked with the given one by evolutions, as a tree that starts with the first of them. Null when there is no evolution to show
+        public EvolutionFamilyDto? GetEvolutionFamily(Pokemon pokemon)
+        {
+            Guid? requestedId = GetIdInEvolutionFamily(pokemon);
+
+            if (requestedId == null)
+            {
+                return null;
+            }
+
+            List<EvolutionLink> links = _pokemonRepository.GetEvolutionLinks();
+            ILookup<Guid, Guid> evolvesInto = links.ToLookup(link => link.PokemonId, link => link.IntoId);
+            Guid firstId = requestedId.Value;
+
+            // Every family is a tree: no Pokemon evolves from two others, and there is no circle
+            while (links.Find(link => link.IntoId == firstId) is EvolutionLink link)
+            {
+                firstId = link.PokemonId;
+            }
+
+            if (!evolvesInto.Contains(firstId))
+            {
+                return null;
+            }
+
+            List<Guid> memberIds = new() { firstId };
+
+            // The list grows while it is read, until the last stage adds nothing
+            for (int i = 0; i < memberIds.Count; i++)
+            {
+                memberIds.AddRange(evolvesInto[memberIds[i]].Distinct());
+            }
+
+            Dictionary<Guid, EvolutionFamilyMember> members = _pokemonRepository.GetEvolutionFamilyMembers(memberIds).ToDictionary(member => member.Id);
+
+            // A crawl that ends between the two queries gives every Pokemon a new id
+            if (!memberIds.All(members.ContainsKey))
+            {
+                return null;
+            }
+
+            return CreateEvolutionFamily(firstId, evolvesInto, members);
+        }
+
+        // A mega or Gigantamax form has the family of the Pokemon it changes from, when that one is known
+        private Guid? GetIdInEvolutionFamily(Pokemon pokemon)
+        {
+            AlternateForm? form = _pokemonRepository.GetAlternateFormsOfSpecies(pokemon.Id).FirstOrDefault(form => form.VariantId == pokemon.Id);
+
+            return form?.Kind is AlternateFormKind.Mega or AlternateFormKind.Gigantamax ? form.ChangesFromId : pokemon.Id;
+        }
+
+        private static EvolutionFamilyDto CreateEvolutionFamily(Guid pokemonId, ILookup<Guid, Guid> evolvesInto, Dictionary<Guid, EvolutionFamilyMember> members)
+        {
+            List<EvolutionFamilyDto> next = evolvesInto[pokemonId]
+                .Distinct()
+                .Select(id => members[id])
+                .OrderBy(member => member.Number ?? int.MaxValue)
+                .ThenBy(member => member.IsAlternateForm)
+                .ThenBy(member => member.Name, StringComparer.Ordinal)
+                .Select(member => CreateEvolutionFamily(member.Id, evolvesInto, members))
+                .ToList();
+
+            return EvolutionFamilyDto.FromMember(members[pokemonId], next);
         }
 
         private static bool IsSameInAFight(Pokemon first, Pokemon second)

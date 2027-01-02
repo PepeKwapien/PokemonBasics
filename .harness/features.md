@@ -11,6 +11,7 @@ What exists and how it behaves, and the index of contracts. Update it in every c
 | 003 | [Current Pokemon data with correct evolutions](contracts/003-current-data-and-evolutions/contract.md) | done |
 | 004 | [Megas and other alternate forms with their kind and base](contracts/004-alternate-form-links/contract.md) | done |
 | 005 | [The alternate forms of a Pokemon in the general information](contracts/005-serve-alternate-forms/contract.md) | done |
+| 006 | [The evolution family of a Pokemon in the general information](contracts/006-evolution-family/contract.md) | done |
 
 ## Done
 
@@ -42,6 +43,11 @@ The crawler fills all tables listed in [map.md](map.md#database-tables) from Pok
   - A form with the same types, abilities and base stats as one before it is left out. Never left out: Gigantamax forms (which don't push out others either) and the requested Pokemon, so Pikachu Libre is only in its own list.
   - Empty, never null, when there is nothing to switch to (Spiritomb, Koraidon).
   - Needs a crawl made after the migration of contract 004: older rows have no kind.
+- `evolutionFamily`: a tree of `name`, `image` (null without a sprite) and `evolvesInto` (the same shape, empty at the end) from the first Pokemon of the family on, the same whichever member is requested. Null when there is no evolution to show.
+  - Links are between Pokemon, not species: Meowth Galar leads to Perrserker. Two Pokemon are linked once, however many methods there are.
+  - A Mega or Gigantamax form has the family of the Pokemon it changes from, and isn't in the tree. Any other form without an evolution of its own has null, also when its default form evolves (Pikachu Libre).
+  - `evolvesInto` is sorted by national number (without one last), then the default Pokemon before its forms, then by name.
+  - Needs a crawl made after the migrations of contracts 003 and 004.
 
 ### Random Pokemon (`GET /pokemon/random?size=n`)
 - `size` different Pokemon, 1 by default; `size < 1` returns 400. No upper limit.
@@ -57,4 +63,4 @@ The crawler fills all tables listed in [map.md](map.md#database-tables) from Pok
 
 ## In the database, but not served by the API
 
-Evolutions, moves and how they are learned, the kind and region of an alternate form and the Pokemon it changes from, pokedexes other than the national number, games and versions, generations, pokeballs, shiny sprites, height, weight, habitat, egg groups, legendary / mythical / baby flags, hidden abilities, overworld effects.
+How a Pokemon evolves (methods, levels, items, conditions, games), moves and how they are learned, the kind and region of an alternate form and the Pokemon it changes from, pokedexes other than the national number, games and versions, generations, pokeballs, shiny sprites, height, weight, habitat, egg groups, legendary / mythical / baby flags, hidden abilities, overworld effects.

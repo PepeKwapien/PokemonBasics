@@ -44,9 +44,10 @@ namespace PokemonBasics.Tests.API.DTOs
             PokemonTypeCharacteristics primaryCharacteristics = new PokemonTypeCharacteristics();
             PokemonTypeCharacteristics secondarayCharacteristics = new PokemonTypeCharacteristics();
             List<PokemonFormDto> forms = new List<PokemonFormDto>();
+            EvolutionFamilyDto evolutionFamily = new EvolutionFamilyDto();
 
             // Act
-            var result = PokemonGeneralDto.FromPokemonAbilitiesAndTypes(pokemon, abilities, defensiveCharacteristics, primaryCharacteristics, secondarayCharacteristics, forms);
+            var result = PokemonGeneralDto.FromPokemonAbilitiesAndTypes(pokemon, abilities, defensiveCharacteristics, primaryCharacteristics, secondarayCharacteristics, forms, evolutionFamily);
 
             // Assert
             Assert.IsNotNull(result);
@@ -64,6 +65,7 @@ namespace PokemonBasics.Tests.API.DTOs
             Assert.IsTrue(primaryCharacteristics == result.PrimaryType);
             Assert.IsTrue(secondarayCharacteristics == result.SecondaryType);
             Assert.IsTrue(forms == result.Forms);
+            Assert.AreSame(evolutionFamily, result.EvolutionFamily);
         }
 
         [DataTestMethod]
@@ -76,6 +78,27 @@ namespace PokemonBasics.Tests.API.DTOs
             // Arrange
             PokemonGeneralDto firstItem = CreateWithForms("Charizard", "Charizard Gmax");
             PokemonGeneralDto secondItem = CreateWithForms(otherForms);
+
+            // Act
+            var result = firstItem.Equals(secondItem);
+
+            // Assert
+            Assert.AreEqual(expected, result);
+        }
+
+        [DataTestMethod]
+        [DataRow(true, "Charmander", "Charmander")]
+        [DataRow(true, null, null)]
+        [DataRow(false, "Charmander", "Wurmple")]
+        [DataRow(false, "Charmander", null)]
+        [DataRow(false, null, "Charmander")]
+        public void Equals_ComparesTheEvolutionFamily(bool expected, string? firstFamily, string? secondFamily)
+        {
+            // Arrange
+            PokemonGeneralDto firstItem = CreateWithForms();
+            PokemonGeneralDto secondItem = CreateWithForms();
+            firstItem.EvolutionFamily = firstFamily == null ? null : new() { Name = firstFamily };
+            secondItem.EvolutionFamily = secondFamily == null ? null : new() { Name = secondFamily };
 
             // Act
             var result = firstItem.Equals(secondItem);

@@ -2,11 +2,15 @@
 using Microsoft.EntityFrameworkCore;
 using PokemonBasics.Models.Pokemons;
 using PokemonBasics.API.Helpers;
+using PokemonBasics.API.Models;
 
 namespace PokemonBasics.API.Repositories
 {
     public class PokemonRepository : IPokemonRepository
     {
+        // In lower case. The pokedex whose numbers the API returns
+        private const string NationalPokedexName = "national";
+
         private readonly IPokemonDatabaseContext _databaseContext;
 
         public PokemonRepository(IPokemonDatabaseContext _databaseContext)
@@ -59,6 +63,32 @@ namespace PokemonBasics.API.Repositories
                 .Where(form => originalId.Contains(form.OriginalId))
                 // A species has few forms and abilities, so their combinations are few rows too. Without this EF logs a warning
                 .AsSingleQuery()
+                .ToList();
+        }
+
+        // Of all families, because SQL can't follow one over any number of stages without a recursive query. Without their details they are little data
+        public List<EvolutionLink> GetEvolutionLinks()
+        {
+            return _databaseContext.Evolutions
+                .Select(evolution => new EvolutionLink() { PokemonId = evolution.PokemonId, IntoId = evolution.IntoId })
+                .ToList();
+        }
+
+        public List<EvolutionFamilyMember> GetEvolutionFamilyMembers(List<Guid> pokemonIds)
+        {
+            return _databaseContext.Pokemons
+                .Where(pokemon => pokemonIds.Contains(pokemon.Id))
+                .Select(pokemon => new EvolutionFamilyMember()
+                {
+                    Id = pokemon.Id,
+                    Name = pokemon.Name,
+                    Image = pokemon.Sprite,
+                    // Max and not First, because it is null without an entry
+                    Number = pokemon.PokemonEntries
+                        .Where(entry => entry.Pokedex.Name.ToLower() == NationalPokedexName)
+                        .Max(entry => (int?)entry.Number),
+                    IsAlternateForm = _databaseContext.AlternateForms.Any(form => form.VariantId == pokemon.Id)
+                })
                 .ToList();
         }
     }
