@@ -70,7 +70,7 @@ Its working directory must be the `PokemonBasics.API` folder, otherwise it finds
 
 **Development database:** `docker compose -f docker-compose.dev.yml up -d --wait` starts Postgres only (container `pokemon-dev-db`, `localhost:5433`, database and user `pokemon`, no password, data in the volume `pokemon-dev_db-data`). The API reaches it through `ConnectionStrings:Default` in the user secrets of the owner's computer. In VS Code, F5 (`.vscode/launch.json`) starts both. Commands and first-time setup: [README](../README.md#development-setup). The owner fills this database too; `down -v` deletes its data.
 
-**Docker:** `PokemonBasics.API/Dockerfile`, built from the repository root, port 8080. `PokemonBasics.API/docker-compose.yml` runs the API and Postgres; its connection string, user, password and database are placeholders to fill in locally. PokeWeakness' container reaches the API as `pokemon-api:8080` over the `pokeweakness-network`.
+**Docker:** `PokemonBasics.API/Dockerfile`, built from the repository root, port 8080. For the Raspberry Pi: `docker buildx build --platform linux/arm64 -f PokemonBasics.API/Dockerfile -t paulstump/pokemon:pokemon-api.<version> --push .`, with the version of the compose file. `PokemonBasics.API/docker-compose.yml` runs the API and Postgres; its connection string, user, password and database are placeholders to fill in locally. PokeWeakness' container reaches the API as `pokemon-api:8080` over the `pokeweakness-network`.
 
 **Crawler:** `dotnet run --project PokemonBasics.ExternalApiCrawler`, from any terminal. Settings and examples: [its README](../PokemonBasics.ExternalApiCrawler/README.md).
 
